@@ -61,6 +61,7 @@ generate-types: image-build
 generate-types: ## Generate the types
 	@cp -f Gemfile.lock .Gemfile.lock.tmp
 	$(CRI_BIN) run -it --rm \
+	  -e VIM_VERSION \
 	  -v $(ABS_PATH_PARENT_DIR):/govmomi \
 	  -v $(ABS_PATH_PARENT_DIR)/gen/.Gemfile.lock.tmp:/govmomi/gen/Gemfile.lock \
 	  $(IMAGE) \
