@@ -125,9 +125,9 @@ const (
 	// Unsigned long value.
 	//
 	// This datatype supports the following constraint values.
-	//   - Single value
-	//   - Full or partial range of values (`PbmCapabilityRange`)
-	//   - Discrete set of values (`PbmCapabilityDiscreteSet`)
+	//     - Single value
+	//     - Full or partial range of values (`PbmCapabilityRange`)
+	//     - Discrete set of values (`PbmCapabilityDiscreteSet`)
 	PbmBuiltinTypeXSD_LONG = PbmBuiltinType("XSD_LONG")
 	// Datatype not supported.
 	PbmBuiltinTypeXSD_SHORT = PbmBuiltinType("XSD_SHORT")
@@ -138,9 +138,9 @@ const (
 	// Integer value.
 	//
 	// This datatype supports the following constraint values.
-	//   - Single value
-	//   - Full or partial range of values (`PbmCapabilityRange`)
-	//   - Discrete set of values (`PbmCapabilityDiscreteSet`)
+	//     - Single value
+	//     - Full or partial range of values (`PbmCapabilityRange`)
+	//     - Discrete set of values (`PbmCapabilityDiscreteSet`)
 	PbmBuiltinTypeXSD_INT = PbmBuiltinType("XSD_INT")
 	// String value.
 	//
@@ -153,9 +153,9 @@ const (
 	//
 	// This datatype supports the following
 	// constraint values.
-	//   - Single value
-	//   - Full or partial range of values (`PbmCapabilityRange`)
-	//   - Discrete set of values (`PbmCapabilityDiscreteSet`)
+	//     - Single value
+	//     - Full or partial range of values (`PbmCapabilityRange`)
+	//     - Discrete set of values (`PbmCapabilityDiscreteSet`)
 	PbmBuiltinTypeXSD_DOUBLE = PbmBuiltinType("XSD_DOUBLE")
 	// Date and time value.
 	PbmBuiltinTypeXSD_DATETIME = PbmBuiltinType("XSD_DATETIME")
@@ -163,9 +163,9 @@ const (
 	//
 	// This datatype supports
 	// the following constraint values.
-	//   - Single value
-	//   - Full or partial range of values (`PbmCapabilityRange`)
-	//   - Discrete set of values (`PbmCapabilityDiscreteSet`)
+	//     - Single value
+	//     - Full or partial range of values (`PbmCapabilityRange`)
+	//     - Discrete set of values (`PbmCapabilityDiscreteSet`)
 	PbmBuiltinTypeVMW_TIMESPAN = PbmBuiltinType("VMW_TIMESPAN")
 	PbmBuiltinTypeVMW_POLICY   = PbmBuiltinType("VMW_POLICY")
 )
@@ -647,6 +647,8 @@ const (
 	PbmOperationCREATE = PbmOperation("CREATE")
 	// Indicates register operation of an entity.
 	PbmOperationREGISTER = PbmOperation("REGISTER")
+	// Indicate unregister operation of an entity.
+	PbmOperationUNREGISTER = PbmOperation("UNREGISTER")
 	// Indicates reconfigure operation of an entity.
 	PbmOperationRECONFIGURE = PbmOperation("RECONFIGURE")
 	// Indicates migrate operation of an entity.
@@ -659,6 +661,7 @@ func (e PbmOperation) Values() []PbmOperation {
 	return []PbmOperation{
 		PbmOperationCREATE,
 		PbmOperationREGISTER,
+		PbmOperationUNREGISTER,
 		PbmOperationRECONFIGURE,
 		PbmOperationMIGRATE,
 		PbmOperationCLONE,
@@ -785,6 +788,8 @@ const (
 	// Indicates the system pre-created non-editable default profile
 	// for VVOL datastores.
 	PbmSystemCreatedProfileTypeVVolDefaultProfile = PbmSystemCreatedProfileType("VVolDefaultProfile")
+	//
+	//
 	// Deprecated as of vSphere 9.0 APIs with no replacement.
 	//
 	// Indicates the system pre-created non-editable default profile
@@ -794,6 +799,9 @@ const (
 	PbmSystemCreatedProfileTypeVmcManagementProfile = PbmSystemCreatedProfileType("VmcManagementProfile")
 	// Indicates the system pre-created non-editable VSANMAX default profile.
 	PbmSystemCreatedProfileTypeVsanMaxDefaultProfile = PbmSystemCreatedProfileType("VsanMaxDefaultProfile")
+	// Indicates the new system pre-created non-editable vSAN ESA default
+	// profile.
+	PbmSystemCreatedProfileTypeVsanEsaAutoManagedRaidProfile = PbmSystemCreatedProfileType("VsanEsaAutoManagedRaidProfile")
 )
 
 func (e PbmSystemCreatedProfileType) Values() []PbmSystemCreatedProfileType {
@@ -803,6 +811,7 @@ func (e PbmSystemCreatedProfileType) Values() []PbmSystemCreatedProfileType {
 		PbmSystemCreatedProfileTypePmemDefaultProfile,
 		PbmSystemCreatedProfileTypeVmcManagementProfile,
 		PbmSystemCreatedProfileTypeVsanMaxDefaultProfile,
+		PbmSystemCreatedProfileTypeVsanEsaAutoManagedRaidProfile,
 	}
 }
 
