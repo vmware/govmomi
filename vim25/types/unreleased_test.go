@@ -115,3 +115,42 @@ func TestExtensionCompatibilityConstraint(t *testing.T) {
 		t.Errorf("expected skipExtensionCompatibilityChecks in RelocateSpec:\n%s", b)
 	}
 }
+
+// TestVirtualMachineComputePolicies verifies the read-back property
+// computePolicies round-trips through the PropertyCollector as a boxed
+// ArrayOfVirtualMachineComputePolicyInfo.
+func TestVirtualMachineComputePolicies(t *testing.T) {
+	simulator.Test(func(ctx context.Context, c *vim25.Client) {
+		vms := simulator.Map(ctx).All("VirtualMachine")
+		if len(vms) < 2 {
+			t.Fatalf("need at least 2 VMs, have %d", len(vms))
+		}
+
+		want := []types.VirtualMachineComputePolicyInfo{
+			{PolicyId: "policy-compliant", ComplianceStatus: "COMPLIANT"},
+			{PolicyId: "policy-not-compliant", ComplianceStatus: "NOT_COMPLIANT"},
+		}
+		vm := vms[0].(*simulator.VirtualMachine)
+		vm.ComputePolicies = want
+
+		pc := property.DefaultCollector(c)
+
+		var props mo.VirtualMachine
+		if err := pc.RetrieveOne(ctx, vm.Self, []string{"computePolicies"}, &props); err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(props.ComputePolicies, want) {
+			t.Errorf("computePolicies: %#v", props.ComputePolicies)
+		}
+
+		// A VM without any policies has an empty property.
+		props = mo.VirtualMachine{}
+		other := vms[1].(*simulator.VirtualMachine)
+		if err := pc.RetrieveOne(ctx, other.Self, []string{"computePolicies"}, &props); err != nil {
+			t.Fatal(err)
+		}
+		if len(props.ComputePolicies) != 0 {
+			t.Errorf("computePolicies: %#v, want none", props.ComputePolicies)
+		}
+	})
+}
