@@ -85,6 +85,9 @@ const (
 
 	// VMX22 was introduced in ESX 9.0.
 	VMX22
+
+	// VMX23 was introduced in ESX 9.2
+	VMX23
 )
 
 const (
@@ -94,7 +97,7 @@ const (
 
 	// MaxValidHardwareVersion is the maximum, valid hardware version supported
 	// by VMware hypervisors in the wild.
-	MaxValidHardwareVersion = VMX22
+	MaxValidHardwareVersion = VMX23
 )
 
 // IsSupported returns true if the hardware version is known to and supported by

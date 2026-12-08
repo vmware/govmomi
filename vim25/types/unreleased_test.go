@@ -154,3 +154,61 @@ func TestVirtualMachineComputePolicies(t *testing.T) {
 		}
 	})
 }
+
+func TestVirtualMachineDirectBootInfo(t *testing.T) {
+	yes := true
+	in := types.VirtualMachineConfigSpec{
+		DirectBootInfo: &types.VirtualMachineDirectBootInfo{
+			LinuxImage: &types.VirtualMachineDirectBootInfoImageSpec{
+				Path:   "[ds] vm/vmlinuz",
+				Shared: &yes,
+			},
+			Initrds: []types.VirtualMachineDirectBootInfoImageSpec{
+				{Path: "[ds] vm/initrd.img", Shared: &yes, Checksum: "abc"},
+			},
+			InitrdPagesShared: &yes,
+			Cmdline:           []string{"console=ttyS0", "quiet"},
+			Initargs:          []string{"--debug"},
+		},
+	}
+
+	for _, name := range []string{"VirtualMachineDirectBootInfo", "VirtualMachineDirectBootInfoImageSpec"} {
+		if _, ok := types.TypeFunc()(name); !ok {
+			t.Errorf("type %s not registered", name)
+		}
+	}
+
+	b, err := xml.Marshal(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	x := string(b)
+	for _, s := range []string{
+		"<directBootInfo>", "<linuxImage>", "<path>[ds] vm/vmlinuz</path>",
+		"<initrds>", "<checksum>abc</checksum>",
+		"<initrdPagesShared>true</initrdPagesShared>",
+		"<cmdline>console=ttyS0</cmdline>", "<initargs>--debug</initargs>",
+	} {
+		if !strings.Contains(x, s) {
+			t.Errorf("missing %q in %s", s, x)
+		}
+	}
+	// unset optional fields must be omitted
+	if strings.Contains(x, "defaultInitrds") {
+		t.Errorf("unexpected defaultInitrds in %s", x)
+	}
+
+	var out types.VirtualMachineConfigSpec
+	if err := xml.Unmarshal(b, &out); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(in.DirectBootInfo, out.DirectBootInfo) {
+		t.Errorf("round trip mismatch:\n%#v\n%#v", in.DirectBootInfo, out.DirectBootInfo)
+	}
+
+	// ConfigInfo carries the same field.
+	info := types.VirtualMachineConfigInfo{DirectBootInfo: in.DirectBootInfo}
+	if b, err = xml.Marshal(info); err != nil || !strings.Contains(string(b), "<directBootInfo>") {
+		t.Errorf("ConfigInfo: %v %s", err, b)
+	}
+}
