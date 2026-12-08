@@ -500,3 +500,91 @@ func init() {
 	t["VirtualMachineComputePolicyInfo"] = reflect.TypeOf((*VirtualMachineComputePolicyInfo)(nil)).Elem()
 	minAPIVersionForType["VirtualMachineComputePolicyInfo"] = "9.1.0.0"
 }
+
+// A boxed array of `VirtualMachineDirectBootInfoImageSpec`. To be used in `Any` placeholders.
+type ArrayOfVirtualMachineDirectBootInfoImageSpec struct {
+	VirtualMachineDirectBootInfoImageSpec []VirtualMachineDirectBootInfoImageSpec `xml:"VirtualMachineDirectBootInfoImageSpec,omitempty" json:"_value"`
+}
+
+func init() {
+	t["ArrayOfVirtualMachineDirectBootInfoImageSpec"] = reflect.TypeOf((*ArrayOfVirtualMachineDirectBootInfoImageSpec)(nil)).Elem()
+	minAPIVersionForType["ArrayOfVirtualMachineDirectBootInfoImageSpec"] = "9.1.0.0"
+}
+
+// Configuration for a directBoot Linux VM.
+//
+// All fields besides `VirtualMachineDirectBootInfo.linuxImage` are optional
+// when initially configuring. The entire directBoot configuration can be
+// purged by setting an empty linuxImage path and leaving all other fields
+// unset.
+//
+// During reconfigure, unset fields will be left unchanged in the VM.
+// Reconfiguring any of the list fields will completely replace the existing
+// list and leaving any unset will preserve the existing list. The only way to
+// clear the lists is by purging the directBoot configuration.
+type VirtualMachineDirectBootInfo struct {
+	DynamicData
+
+	// DirectBoot Linux image.
+	//
+	// Setting this enables directBoot. Setting an empty path disables directBoot
+	// and purges the directBoot configuration for the VM. If setting an empty
+	// path, none of the other `VirtualMachineDirectBootInfo` fields may be set.
+	LinuxImage *VirtualMachineDirectBootInfoImageSpec `xml:"linuxImage,omitempty" json:"linuxImage,omitempty" vim:"9.1.0.0"`
+	// List of default initrd images (guestos-settings defined, initrd0).
+	//
+	// Read-only, ignored on write.
+	DefaultInitrds []VirtualMachineDirectBootInfoImageSpec `xml:"defaultInitrds,omitempty" json:"defaultInitrds,omitempty" vim:"9.1.0.0"`
+	// List of configurable initrd images (initrd1).
+	//
+	// When booting, these are loaded after the default initrd images. Image
+	// path and shared flag may not be omitted. Empty by default if left unset
+	// during VM creation.
+	Initrds []VirtualMachineDirectBootInfoImageSpec `xml:"initrds,omitempty" json:"initrds,omitempty" vim:"9.1.0.0"`
+	// Whether or not to share initrd pages with other directBoot VMs.
+	//
+	// Unshared by default if left unset during VM creation.
+	InitrdPagesShared *bool `xml:"initrdPagesShared" json:"initrdPagesShared,omitempty" vim:"9.1.0.0"`
+	// List of Linux kernel command line parameters.
+	//
+	// Empty by default if left unset during VM creation. This field should not
+	// be used to pass secrets to the guest since its contents will be visible
+	// in the logs and VM config.
+	Cmdline []string `xml:"cmdline,omitempty" json:"cmdline,omitempty" vim:"9.1.0.0"`
+	// List of init arguments.
+	//
+	// Empty by default if left unset during VM creation. This field should not
+	// be used to pass secrets to the guest since its contents will be visible
+	// in the logs and VM config.
+	Initargs []string `xml:"initargs,omitempty" json:"initargs,omitempty" vim:"9.1.0.0"`
+}
+
+func init() {
+	t["VirtualMachineDirectBootInfo"] = reflect.TypeOf((*VirtualMachineDirectBootInfo)(nil)).Elem()
+	minAPIVersionForType["VirtualMachineDirectBootInfo"] = "9.1.0.0"
+}
+
+// Specification for an image.
+type VirtualMachineDirectBootInfoImageSpec struct {
+	DynamicData
+
+	// Datastore path of the image file.
+	//
+	// A `FileNotFound` fault will be thrown if the image does not already exist.
+	Path string `xml:"path" json:"path" vim:"9.1.0.0"`
+	// Whether or not the image is shared.
+	//
+	// Unshared images must be placed in the VM home directory, and their
+	// lifecycle will be managed by the VM. Must be set if the path is
+	// non-empty.
+	Shared *bool `xml:"shared" json:"shared,omitempty" vim:"9.1.0.0"`
+	// SHA-384 image checksum.
+	//
+	// Read-only, ignored on write.
+	Checksum string `xml:"checksum,omitempty" json:"checksum,omitempty" vim:"9.1.0.0"`
+}
+
+func init() {
+	t["VirtualMachineDirectBootInfoImageSpec"] = reflect.TypeOf((*VirtualMachineDirectBootInfoImageSpec)(nil)).Elem()
+	minAPIVersionForType["VirtualMachineDirectBootInfoImageSpec"] = "9.1.0.0"
+}

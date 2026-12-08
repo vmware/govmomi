@@ -215,6 +215,7 @@ func TestHardwareVersion(t *testing.T) {
 	testCases = append(testCases, testCasesForVersion(20, VMX20, "vmx-20")...)
 	testCases = append(testCases, testCasesForVersion(21, VMX21, "vmx-21")...)
 	testCases = append(testCases, testCasesForVersion(22, VMX22, "vmx-22")...)
+	testCases = append(testCases, testCasesForVersion(23, VMX23, "vmx-23")...)
 
 	t.Run("GetHardwareVersions", func(t *testing.T) {
 		a, e := uniqueExpectedVersions, GetHardwareVersions()
