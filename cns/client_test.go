@@ -2489,6 +2489,312 @@ func TestHandleCnsNotRegisteredFault(t *testing.T) {
 	t.Logf("Volume: %q deleted successfully", volumeId)
 }
 
+// TestVolumeAffinity verifies CnsVolumeMetadata.Affinity against a live vCenter, sending it the way the
+// vSphere CSI driver does:
+//   - a dynamic create sends no affinity, so the volume has none,
+//   - the metadata update for a new PV sends the PV's sorted zones, and later PV updates send them again,
+//   - PVC and pod metadata updates send no affinity, which keeps what CNS holds,
+//   - an admin static PV sends its zones on create, and its host when the PV is host-local,
+//   - full sync backfills only what CNS lacks, such as a host it could not resolve before,
+//   - a host-local dynamic create sends no affinity, and CNS holds the host that placement selected.
+//
+// The affinity property is feature-gated on vCenter, so the test runs only when
+// CNS_RUN_VOLUME_AFFINITY_TESTS is set to true, on vCenter 9.2 or later with the volume affinity feature enabled.
+// The datastore (CNS_DATASTORE) must not be host-local.
+// example: export CNS_RUN_VOLUME_AFFINITY_TESTS='true'
+//
+// The host-local create runs only when CNS_RUN_HOST_LOCAL_STORAGE_TESTS is set to true and CNS_SPBM_PROFILE_NAME
+// names a policy with StorageLocality=HostLocalStorage, as in TestClient. vCenter needs the HostLocalStorageSupport
+// feature enabled, and a host-local datastore: VMFS, mounted on exactly one host.
+func TestVolumeAffinity(t *testing.T) {
+	url := os.Getenv("CNS_VC_URL")
+	datacenter := os.Getenv("CNS_DATACENTER")
+	datastore := os.Getenv("CNS_DATASTORE")
+	if url == "" || datacenter == "" || datastore == "" {
+		t.Skip("CNS_VC_URL or CNS_DATACENTER or CNS_DATASTORE is not set")
+	}
+	if os.Getenv("CNS_RUN_VOLUME_AFFINITY_TESTS") != "true" {
+		t.Skip("CNS_RUN_VOLUME_AFFINITY_TESTS is not set to true")
+	}
+
+	ctx := context.Background()
+	u, err := soap.ParseURL(url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := govmomi.NewClient(ctx, u, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !isvSphereVersion92orAbove(ctx, c.ServiceContent.About) {
+		t.Skip("This test requires vSphere 9.2 or above")
+	}
+	cnsClient, err := NewClient(ctx, c.Client)
+	if err != nil {
+		t.Fatal(err)
+	}
+	finder := find.NewFinder(cnsClient.vim25Client, false)
+	dc, err := finder.Datacenter(ctx, datacenter)
+	if err != nil {
+		t.Fatal(err)
+	}
+	finder.SetDatacenter(dc)
+	ds, err := finder.Datastore(ctx, datastore)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Use a host that mounts the datastore, so the host affinity is one the volume can be accessed from.
+	attachedHosts, err := ds.AttachedHosts(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(attachedHosts) == 0 {
+		t.Skipf("datastore %q is not mounted on any host", datastore)
+	}
+	host := attachedHosts[0].Reference()
+
+	containerCluster := cnstypes.CnsContainerCluster{
+		ClusterType:         string(cnstypes.CnsClusterTypeKubernetes),
+		ClusterId:           "demo-cluster-id",
+		VSphereUser:         "Administrator@vsphere.local",
+		ClusterFlavor:       string(cnstypes.CnsClusterFlavorVanilla),
+		ClusterDistribution: "OpenShift",
+	}
+
+	// createVolume creates a volume: static when backingDiskID is set, otherwise dynamic. A dynamic volume is
+	// placed on CNS_DATASTORE, or, when profileID is set, host-local on one of hosts by the storage policy.
+	createVolume := func(name, backingDiskID, profileID string, hosts []vim25types.ManagedObjectReference,
+		affinity *cnstypes.CnsVolumeAffinity) *cnstypes.CnsVolumeCreateResult {
+		t.Helper()
+		spec := cnstypes.CnsVolumeCreateSpec{
+			Name:       name,
+			VolumeType: string(cnstypes.CnsVolumeTypeBlock),
+			Metadata: cnstypes.CnsVolumeMetadata{
+				ContainerCluster: containerCluster,
+				Affinity:         affinity,
+			},
+			BackingObjectDetails: &cnstypes.CnsBlockBackingDetails{
+				CnsBackingObjectDetails: cnstypes.CnsBackingObjectDetails{
+					CapacityInMb: 1024,
+				},
+				BackingDiskId: backingDiskID,
+			},
+		}
+		switch {
+		case backingDiskID != "":
+		case profileID != "":
+			spec.Profile = []vim25types.BaseVirtualMachineProfileSpec{
+				&vim25types.VirtualMachineDefinedProfileSpec{ProfileId: profileID},
+			}
+			spec.Hosts = hosts
+		default:
+			spec.Datastores = []vim25types.ManagedObjectReference{ds.Reference()}
+		}
+		t.Logf("Creating volume using the spec: %+v", pretty.Sprint(spec))
+		task, err := cnsClient.CreateVolume(ctx, []cnstypes.CnsVolumeCreateSpec{spec})
+		if err != nil {
+			t.Fatalf("Failed to create volume. Error: %+v", err)
+		}
+		taskInfo, err := GetTaskInfo(ctx, task)
+		if err != nil {
+			t.Fatalf("Failed to create volume. Error: %+v", err)
+		}
+		taskResult, err := GetTaskResult(ctx, taskInfo)
+		if err != nil {
+			t.Fatalf("Failed to create volume. Error: %+v", err)
+		}
+		if taskResult == nil {
+			t.Fatalf("Empty create task results")
+		}
+		res := taskResult.GetCnsVolumeOperationResult()
+		if res.Fault != nil {
+			t.Fatalf("Failed to create volume: fault=%+v", pretty.Sprint(res.Fault))
+		}
+		createResult, ok := taskResult.(*cnstypes.CnsVolumeCreateResult)
+		if !ok {
+			t.Fatalf("Unexpected create task result type %T", taskResult)
+		}
+		t.Logf("Volume created successfully. volumeId: %s, placement: %s", res.VolumeId.Id,
+			pretty.Sprint(createResult.PlacementResults))
+		return createResult
+	}
+
+	deleteVolume := func(id string, deleteDisk bool) {
+		t.Helper()
+		task, err := cnsClient.DeleteVolume(ctx, []cnstypes.CnsVolumeId{{Id: id}}, deleteDisk)
+		if err != nil {
+			t.Fatalf("Failed to delete volume %s. Error: %+v", id, err)
+		}
+		taskInfo, err := GetTaskInfo(ctx, task)
+		if err != nil {
+			t.Fatalf("Failed to delete volume %s. Error: %+v", id, err)
+		}
+		taskResult, err := GetTaskResult(ctx, taskInfo)
+		if err != nil {
+			t.Fatalf("Failed to delete volume %s. Error: %+v", id, err)
+		}
+		if taskResult == nil {
+			t.Fatalf("Empty delete task results")
+		}
+		if res := taskResult.GetCnsVolumeOperationResult(); res.Fault != nil {
+			t.Fatalf("Failed to delete volume %s: fault=%+v", id, pretty.Sprint(res.Fault))
+		}
+		t.Logf("Volume deleted successfully. volumeId: %s, deleteDisk: %t", id, deleteDisk)
+	}
+
+	updateAffinity := func(id string, affinity *cnstypes.CnsVolumeAffinity) {
+		t.Helper()
+		spec := cnstypes.CnsVolumeMetadataUpdateSpec{
+			VolumeId: cnstypes.CnsVolumeId{Id: id},
+			Metadata: cnstypes.CnsVolumeMetadata{
+				ContainerCluster:      containerCluster,
+				ContainerClusterArray: []cnstypes.CnsContainerCluster{containerCluster},
+				Affinity:              affinity,
+			},
+		}
+		t.Logf("Updating volume using the spec: %+v", pretty.Sprint(spec))
+		task, err := cnsClient.UpdateVolumeMetadata(ctx, []cnstypes.CnsVolumeMetadataUpdateSpec{spec})
+		if err != nil {
+			t.Fatalf("Failed to update volume metadata. Error: %+v", err)
+		}
+		taskInfo, err := GetTaskInfo(ctx, task)
+		if err != nil {
+			t.Fatalf("Failed to update volume metadata. Error: %+v", err)
+		}
+		taskResult, err := GetTaskResult(ctx, taskInfo)
+		if err != nil {
+			t.Fatalf("Failed to update volume metadata. Error: %+v", err)
+		}
+		if taskResult == nil {
+			t.Fatalf("Empty update task results")
+		}
+		if res := taskResult.GetCnsVolumeOperationResult(); res.Fault != nil {
+			t.Fatalf("Failed to update volume metadata: fault=%+v", pretty.Sprint(res.Fault))
+		}
+	}
+
+	// expectAffinity queries the volume and checks the zones and host CNS returns for it.
+	expectAffinity := func(step, id string, wantZones []string, wantHost *vim25types.ManagedObjectReference) {
+		t.Helper()
+		queryFilter := cnstypes.CnsQueryFilter{VolumeIds: []cnstypes.CnsVolumeId{{Id: id}}}
+		queryResult, err := cnsClient.QueryVolume(ctx, &queryFilter)
+		if err != nil {
+			t.Fatalf("%s: failed to query volume. Error: %+v", step, err)
+		}
+		if len(queryResult.Volumes) != 1 {
+			t.Fatalf("%s: expected 1 volume, got %d", step, len(queryResult.Volumes))
+		}
+		got := queryResult.Volumes[0].Metadata.Affinity
+		t.Logf("%s: volume %s affinity: %+v", step, id, pretty.Sprint(got))
+
+		var gotZones []string
+		var gotHost *vim25types.ManagedObjectReference
+		if got != nil {
+			gotZones, gotHost = got.Zones, got.Host
+		}
+		if strings.Join(gotZones, ",") != strings.Join(wantZones, ",") {
+			t.Errorf("%s: zones = %v, want %v", step, gotZones, wantZones)
+		}
+		switch {
+		case wantHost == nil && gotHost != nil:
+			t.Errorf("%s: host = %v, want none", step, gotHost)
+		case wantHost != nil && (gotHost == nil || gotHost.Value != wantHost.Value):
+			t.Errorf("%s: host = %v, want %v", step, gotHost, wantHost)
+		}
+	}
+
+	// cleanupID is the volume, with its disk, to delete when the test ends.
+	var cleanupID string
+	defer func() {
+		if cleanupID != "" {
+			deleteVolume(cleanupID, true)
+		}
+	}()
+
+	// Dynamic provisioning: CSI sends no affinity on create.
+	dynamicID := createVolume("pvc-"+uuid.New().String(), "", "", nil, nil).VolumeId.Id
+	cleanupID = dynamicID
+	expectAffinity("dynamic create", dynamicID, nil, nil)
+
+	// The metadata update for the new PV sends the zones of its node affinity, sorted. The PV is not
+	// host-local, so no host is sent.
+	pvAffinity := &cnstypes.CnsVolumeAffinity{Zones: []string{"zone-a", "zone-b"}}
+	updateAffinity(dynamicID, pvAffinity)
+	expectAffinity("PV added", dynamicID, []string{"zone-a", "zone-b"}, nil)
+
+	// A later PV update sends the same zones again.
+	updateAffinity(dynamicID, pvAffinity)
+	expectAffinity("PV updated", dynamicID, []string{"zone-a", "zone-b"}, nil)
+
+	// PVC and pod metadata updates send no affinity.
+	updateAffinity(dynamicID, nil)
+	expectAffinity("PVC or pod updated", dynamicID, []string{"zone-a", "zone-b"}, nil)
+
+	// Static provisioning: delete the CNS volume but keep its disk, then register the disk again the way
+	// CSI does for an admin static PV, whose create spec carries the PV's zones. This PV is host-local,
+	// but its node is not in the syncer's node map yet, so the host is left out.
+	deleteVolume(dynamicID, false)
+	cleanupID = ""
+	staticID := createVolume("pvc-"+uuid.New().String(), dynamicID, "", nil, &cnstypes.CnsVolumeAffinity{
+		Zones: []string{"zone-c"},
+	}).VolumeId.Id
+	cleanupID = staticID
+	expectAffinity("static create without host", staticID, []string{"zone-c"}, nil)
+
+	// Full sync backfills only what CNS lacks: the host, now that the node resolves. The zones CNS holds
+	// are not sent.
+	updateAffinity(staticID, &cnstypes.CnsVolumeAffinity{Host: &host})
+	expectAffinity("full sync backfills host", staticID, []string{"zone-c"}, &host)
+
+	// Register the disk again for a host-local admin static PV whose node resolves: the create spec
+	// carries both the zones and the host.
+	deleteVolume(staticID, false)
+	cleanupID = ""
+	staticID = createVolume("pvc-"+uuid.New().String(), staticID, "", nil, &cnstypes.CnsVolumeAffinity{
+		Zones: []string{"zone-d"},
+		Host:  &host,
+	}).VolumeId.Id
+	cleanupID = staticID
+	expectAffinity("static create with host", staticID, []string{"zone-d"}, &host)
+
+	// A host-local dynamic create carries no affinity either; CNS holds the host that placement selected.
+	spbmProfileName := os.Getenv("CNS_SPBM_PROFILE_NAME")
+	if os.Getenv("CNS_RUN_HOST_LOCAL_STORAGE_TESTS") != "true" || spbmProfileName == "" {
+		t.Log("Skipping host-local create: CNS_RUN_HOST_LOCAL_STORAGE_TESTS is not true or CNS_SPBM_PROFILE_NAME is not set")
+		return
+	}
+	pbmClient, err := pbm.NewClient(ctx, c.Client)
+	if err != nil {
+		t.Fatal(err)
+	}
+	profileID, err := pbmClient.ProfileIDByName(ctx, spbmProfileName)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// As CSI does, offer all the hosts and let placement pick one with a compatible host-local datastore.
+	hostSystems, err := finder.HostSystemList(ctx, "*")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var hosts []vim25types.ManagedObjectReference
+	for _, h := range hostSystems {
+		hosts = append(hosts, h.Reference())
+	}
+	hostLocal := createVolume("pvc-"+uuid.New().String(), "", profileID, hosts, nil)
+	defer deleteVolume(hostLocal.VolumeId.Id, true)
+	if len(hostLocal.PlacementResults) == 0 || hostLocal.PlacementResults[0].Host == nil {
+		t.Fatalf("host-local create: no placement host in %s", pretty.Sprint(hostLocal.PlacementResults))
+	}
+	placementHost := hostLocal.PlacementResults[0].Host
+	expectAffinity("host-local create", hostLocal.VolumeId.Id, nil, placementHost)
+
+	// The metadata update for the new host-local PV sends its zones and the host its node resolves to,
+	// which is the host placement selected.
+	updateAffinity(hostLocal.VolumeId.Id, &cnstypes.CnsVolumeAffinity{Zones: []string{"zone-e"}, Host: placementHost})
+	expectAffinity("host-local PV added", hostLocal.VolumeId.Id, []string{"zone-e"}, placementHost)
+}
+
 // isvSphereVersion70U3orAbove checks if specified version is 7.0 Update 3 or higher
 // The method takes aboutInfo{} as input which contains details about
 // VC version, build number and so on.
