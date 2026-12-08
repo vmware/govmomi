@@ -3164,6 +3164,12 @@ func copyNonEmptyValue[T comparable](dst, src *T) {
 
 func (vm *VirtualMachine) RelocateVMTask(ctx *Context, req *types.RelocateVM_Task) soap.HasFault {
 	task := CreateTask(vm, "relocateVm", func(t *Task) (types.AnyType, types.BaseMethodFault) {
+		event := &types.VmMigratedEvent{
+			SourceHost:       *ctx.Map.Get(*vm.Runtime.Host).(*HostSystem).eventArgument(),
+			SourceDatacenter: datacenterEventArgument(ctx, vm),
+			SourceDatastore:  ctx.Map.Get(vm.Datastore[0]).(*Datastore).eventArgument(),
+		}
+
 		var changes []types.PropertyChange
 
 		if ref := req.Spec.Datastore; ref != nil {
@@ -3208,14 +3214,9 @@ func (vm *VirtualMachine) RelocateVMTask(ctx *Context, req *types.RelocateVM_Tas
 			return nil, err
 		}
 
-		ctx.postEvent(&types.VmMigratedEvent{
-			VmEvent:          vm.event(ctx),
-			SourceHost:       *ctx.Map.Get(*vm.Runtime.Host).(*HostSystem).eventArgument(),
-			SourceDatacenter: datacenterEventArgument(ctx, vm),
-			SourceDatastore:  ctx.Map.Get(vm.Datastore[0]).(*Datastore).eventArgument(),
-		})
-
 		ctx.Update(vm, changes)
+		event.VmEvent = vm.event(ctx)
+		ctx.postEvent(event)
 
 		return nil, nil
 	})
