@@ -32,9 +32,18 @@ type Client struct {
 	ServiceContent types.VslmServiceInstanceContent
 }
 
+// NewClient creates a VSLM client using the server's default API schema.
 func NewClient(ctx context.Context, c *vim25.Client) (*Client, error) {
+	return NewClientWithVersion(ctx, c, "")
+}
+
+// NewClientWithVersion creates a VSLM client using the specified API version,
+// such as "unsupported" for unreleased APIs. An empty version uses the server's
+// default schema.
+func NewClientWithVersion(ctx context.Context, c *vim25.Client, version string) (*Client, error) {
 	sc := c.Client.NewServiceClient(Path, Namespace)
 	sc.Cookie = c.SessionCookie // vcSessionCookie soap.Header, value must be from vim25.Client
+	sc.Version = version
 
 	req := types.RetrieveContent{
 		This: ServiceInstance,

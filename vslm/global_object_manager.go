@@ -571,6 +571,29 @@ func (this *GlobalObjectManager) RetrieveSnapshotDetails(ctx context.Context, id
 	return &res.Returnval, nil
 }
 
+// QueryAllocatedDiskAreas returns allocated extents across the snapshot's full
+// backing chain, including areas inherited from a linked-clone parent.
+// A nil length queries from startOffset to the end of the disk; a specified
+// length must be positive. The returned range may be smaller than requested.
+// To continue, advance to the returned StartOffset + Length.
+func (this *GlobalObjectManager) QueryAllocatedDiskAreas(ctx context.Context, id vim.ID, snapshotId vim.ID, startOffset int64,
+	length *int64) (*vim.DiskChangeInfo, error) {
+	req := types.VslmQueryAllocatedDiskAreas{
+		This:        this.Reference(),
+		Id:          id,
+		SnapshotId:  snapshotId,
+		StartOffset: startOffset,
+		Length:      length,
+	}
+
+	res, err := methods.VslmQueryAllocatedDiskAreas(ctx, this.c, &req)
+	if err != nil {
+		return nil, err
+	}
+
+	return &res.Returnval, nil
+}
+
 func (this *GlobalObjectManager) QueryChangedDiskAreas(ctx context.Context, id vim.ID, snapshotId vim.ID, startOffset int64,
 	changeId string) (*vim.DiskChangeInfo, error) {
 	req := types.VslmQueryChangedDiskAreas{

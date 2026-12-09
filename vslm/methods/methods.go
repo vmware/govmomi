@@ -391,6 +391,26 @@ func VslmLogout(ctx context.Context, r soap.RoundTripper, req *types.VslmLogout)
 	return resBody.Res, nil
 }
 
+type VslmQueryAllocatedDiskAreasBody struct {
+	Req    *types.VslmQueryAllocatedDiskAreas         `xml:"urn:vslm VslmQueryAllocatedDiskAreas,omitempty"`
+	Res    *types.VslmQueryAllocatedDiskAreasResponse `xml:"urn:vslm VslmQueryAllocatedDiskAreasResponse,omitempty"`
+	Fault_ *soap.Fault                                `xml:"http://schemas.xmlsoap.org/soap/envelope/ Fault,omitempty"`
+}
+
+func (b *VslmQueryAllocatedDiskAreasBody) Fault() *soap.Fault { return b.Fault_ }
+
+func VslmQueryAllocatedDiskAreas(ctx context.Context, r soap.RoundTripper, req *types.VslmQueryAllocatedDiskAreas) (*types.VslmQueryAllocatedDiskAreasResponse, error) {
+	var reqBody, resBody VslmQueryAllocatedDiskAreasBody
+
+	reqBody.Req = req
+
+	if err := r.RoundTrip(ctx, &reqBody, &resBody); err != nil {
+		return nil, err
+	}
+
+	return resBody.Res, nil
+}
+
 type VslmQueryChangedDiskAreasBody struct {
 	Req    *types.VslmQueryChangedDiskAreas         `xml:"urn:vslm VslmQueryChangedDiskAreas,omitempty"`
 	Res    *types.VslmQueryChangedDiskAreasResponse `xml:"urn:vslm VslmQueryChangedDiskAreasResponse,omitempty"`

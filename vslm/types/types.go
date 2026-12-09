@@ -640,6 +640,39 @@ func init() {
 type VslmLogoutResponse struct {
 }
 
+type VslmQueryAllocatedDiskAreas VslmQueryAllocatedDiskAreasRequestType
+
+func init() {
+	types.Add("vslm:VslmQueryAllocatedDiskAreas", reflect.TypeOf((*VslmQueryAllocatedDiskAreas)(nil)).Elem())
+}
+
+// The parameters of VslmVStorageObjectManager.VslmQueryAllocatedDiskAreas.
+//
+// This structure may be used only with operations rendered under `/vslm`.
+type VslmQueryAllocatedDiskAreasRequestType struct {
+	This types.ManagedObjectReference `xml:"_this" json:"_this"`
+	// The ID of the First Class Disk.
+	Id types.ID `xml:"id" json:"id"`
+	// The ID of the FCD snapshot to query.
+	SnapshotId types.ID `xml:"snapshotId" json:"snapshotId"`
+	// Start offset, in bytes, of the requested query range.
+	StartOffset int64 `xml:"startOffset" json:"startOffset"`
+	// Length, in bytes, of the requested range. If unset, queries to the end
+	// of the disk. If specified, must be positive. Ranges extending past the
+	// end of the disk are clipped to the disk boundary.
+	Length *int64 `xml:"length,omitempty" json:"length,omitempty"`
+}
+
+func init() {
+	types.Add("vslm:VslmQueryAllocatedDiskAreasRequestType", reflect.TypeOf((*VslmQueryAllocatedDiskAreasRequestType)(nil)).Elem())
+}
+
+type VslmQueryAllocatedDiskAreasResponse struct {
+	// The examined range and its allocated extents, clipped to that range.
+	// ChangedArea may be empty even when Length is positive.
+	Returnval types.DiskChangeInfo `xml:"returnval" json:"returnval"`
+}
+
 type VslmQueryChangedDiskAreas VslmQueryChangedDiskAreasRequestType
 
 func init() {
