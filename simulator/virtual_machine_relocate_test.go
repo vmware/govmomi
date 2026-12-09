@@ -40,6 +40,27 @@ func setupRelocationEventTest(t *testing.T, ctx context.Context, c *vim25.Client
 	vm, err := finder.VirtualMachine(ctx, "DC0_C0_RP0_VM0")
 	require.NoError(t, err)
 
+	// Cluster VM placement is random. Build routes from the actual source, not a host index.
+	var state mo.VirtualMachine
+	require.NoError(t, vm.Properties(ctx, vm.Reference(), []string{"runtime.host", "datastore"}, &state))
+	hosts, err := finder.HostSystemList(ctx, "*")
+	require.NoError(t, err)
+	var initialHost string
+	var otherHosts []string
+	for _, host := range hosts {
+		if host.Reference() == *state.Runtime.Host {
+			initialHost = host.Name()
+		} else {
+			otherHosts = append(otherHosts, host.Name())
+		}
+	}
+	initialDS, err := object.NewDatastore(c, state.Datastore[0]).ObjectName(ctx)
+	require.NoError(t, err)
+	otherDS := "LocalDS_1"
+	if initialDS == otherDS {
+		otherDS = "LocalDS_0"
+	}
+
 	placement := func(name, dcName, hostName, dsName string) relocationEventPlacement {
 		t.Helper()
 		dc, err := finder.Datacenter(ctx, dcName)
@@ -70,14 +91,14 @@ func setupRelocationEventTest(t *testing.T, ctx context.Context, c *vim25.Client
 		}
 	}
 
-	// The first entry is VM0's initial placement in this model; the rest are successive destinations.
+	// The first entry is the observed source; each following entry is a distinct destination.
 	return vm, []relocationEventPlacement{
-		placement("initial", "DC0", "DC0_C0_H0", "LocalDS_0"),
-		placement("host", "DC0", "DC0_C0_H1", "LocalDS_0"),
-		placement("successive-host", "DC0", "DC0_C0_H2", "LocalDS_0"),
-		placement("datastore", "DC0", "DC0_C0_H2", "LocalDS_1"),
-		placement("host-and-datastore", "DC0", "DC0_C0_H0", "LocalDS_0"),
-		placement("datacenter", "DC1", "DC1_C0_H0", "LocalDS_0"),
+		placement("initial", "DC0", initialHost, initialDS),
+		placement("host", "DC0", otherHosts[0], initialDS),
+		placement("successive-host", "DC0", otherHosts[1], initialDS),
+		placement("datastore", "DC0", otherHosts[1], otherDS),
+		placement("host-and-datastore", "DC0", initialHost, initialDS),
+		placement("datacenter", "DC1", "DC1_C0_H0", initialDS),
 	}
 }
 
@@ -91,6 +112,7 @@ func TestRelocateVMEvents(t *testing.T) {
 	Test(func(ctx context.Context, c *vim25.Client) {
 		vm, placements := setupRelocationEventTest(t, ctx, c)
 		source := placements[0]
+		t.Logf("Initial host: %s", source.host.Name)
 		manager := event.NewManager(c)
 
 		for step, dest := range placements[1:] {
