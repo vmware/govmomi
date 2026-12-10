@@ -68,14 +68,14 @@ vcsim_start() {
 
     eval "$(head -n1 "$GOVC_SIM_ENV")"
     rm -f "$GOVC_SIM_ENV"
-    GOVC_SIM_PID=$pid
+    GOVC_SIM_WAIT_PID=$pid
 }
 
 vcsim_stop() {
   if kill "$GOVC_SIM_PID" 2>/dev/null ; then
-    wait "$GOVC_SIM_PID"
+    wait "$GOVC_SIM_WAIT_PID"
   fi
-  unset GOVC_SIM_PID
+  unset GOVC_SIM_PID GOVC_SIM_WAIT_PID
 }
 
 teardown() {
