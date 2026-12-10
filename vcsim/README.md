@@ -87,6 +87,9 @@ of resources can be increased or decreased using the various resource type
 flags.  Resources can also be created and removed using the API. In fact, vcsim
 itself uses the vSphere API generate its inventory.
 
+After relocation, `VmMigratedEvent` identifies the destination host, datastore and datacenter in its event context.
+Its `SourceHost`, `SourceDatastore` and `SourceDatacenter` fields retain the placement before the move.
+
 ```console
 $ vcsim -h # pruned to model type flags used in the Examples section
 Usage of vcsim:
