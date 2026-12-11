@@ -13,9 +13,12 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/stretchr/testify/require"
+
 	"github.com/vmware/govmomi"
 	"github.com/vmware/govmomi/find"
 	"github.com/vmware/govmomi/object"
+	"github.com/vmware/govmomi/vim25"
 	"github.com/vmware/govmomi/vim25/methods"
 	"github.com/vmware/govmomi/vim25/soap"
 	"github.com/vmware/govmomi/vim25/types"
@@ -56,6 +59,51 @@ func TestParseDatastorePath(t *testing.T) {
 			}
 		}
 	}
+}
+
+func TestSearchDatastoreMatchPattern(t *testing.T) {
+	m := VPX()
+	require.NoError(t, m.Run(func(ctx context.Context, c *vim25.Client) error {
+		ds := Map(ctx).Any("Datastore").(*Datastore)
+		datastore := object.NewDatastore(c, ds.Self)
+		browser, err := datastore.Browser(ctx)
+		require.NoError(t, err)
+
+		const folder = "search-pattern"
+		datastorePath := (&object.DatastorePath{Datastore: ds.Name, Path: folder}).String()
+		dir := path.Join(ds.Path(), folder)
+		require.NoError(t, os.Mkdir(dir, 0755))
+		for _, name := range []string{"first.vmdk", "first-flat.vmdk", "second.vmdk", "vmware.log"} {
+			require.NoError(t, os.WriteFile(path.Join(dir, name), nil, 0644))
+		}
+
+		for _, test := range []struct {
+			name     string
+			patterns []string
+			want     []string
+		}{
+			{name: "omitted", want: []string{"first.vmdk", "second.vmdk"}},
+			{name: "explicit", patterns: []string{"first*"}, want: []string{"first.vmdk"}},
+		} {
+			t.Run(test.name, func(t *testing.T) {
+				spec := &types.HostDatastoreBrowserSearchSpec{
+					Query:        []types.BaseFileQuery{&types.VmDiskFileQuery{}},
+					MatchPattern: test.patterns,
+				}
+				task, err := browser.SearchDatastore(ctx, datastorePath, spec)
+				require.NoError(t, err)
+				info, err := task.WaitForResult(ctx, nil)
+				require.NoError(t, err)
+
+				var names []string
+				for _, file := range info.Result.(types.HostDatastoreBrowserSearchResults).File {
+					names = append(names, file.GetFileInfo().Path)
+				}
+				require.ElementsMatch(t, test.want, names)
+			})
+		}
+		return nil
+	}))
 }
 
 func TestRefreshDatastore(t *testing.T) {
