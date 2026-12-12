@@ -69,10 +69,32 @@ type CnsVolumeMetadata struct {
 	ContainerCluster      CnsContainerCluster     `xml:"containerCluster" json:"containerCluster"`
 	EntityMetadata        []BaseCnsEntityMetadata `xml:"entityMetadata,typeattr,omitempty" json:"entityMetadata"`
 	ContainerClusterArray []CnsContainerCluster   `xml:"containerClusterArray,omitempty" json:"containerClusterArray"`
+
+	// Affinity requires vCenter 9.2 or later with the volume affinity feature enabled.
+	// CNS reads it on both CreateVolume and UpdateVolumeMetadata.
+	// A nil Affinity is not sent, so an update keeps the affinity CNS already holds.
+	Affinity *CnsVolumeAffinity `xml:"affinity,omitempty" json:"affinity,omitempty"`
 }
 
 func init() {
 	types.Add("CnsVolumeMetadata", reflect.TypeOf((*CnsVolumeMetadata)(nil)).Elem())
+}
+
+// CnsVolumeAffinity is the zone and host affinity of a container volume, as recorded by the
+// container orchestrator.
+type CnsVolumeAffinity struct {
+	types.DynamicData
+
+	// An empty Zones is not sent, so neither Zones nor Host can be cleared through this type.
+	Zones []string `xml:"zones,omitempty" json:"zones,omitempty"`
+
+	// Host is the host a host-local volume has affinity to. When set in an update it replaces the host
+	// that CNS holds for the volume.
+	Host *types.ManagedObjectReference `xml:"host,omitempty" json:"host,omitempty"`
+}
+
+func init() {
+	types.Add("CnsVolumeAffinity", reflect.TypeOf((*CnsVolumeAffinity)(nil)).Elem())
 }
 
 type CnsVolumeCreateSpec struct {

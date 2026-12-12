@@ -169,6 +169,8 @@ func (m *CnsVolumeManager) CnsCreateVolume(ctx *simulator.Context, req *cnstypes
 			StoragePolicyId:              policyId,
 		}
 
+		volume.Metadata.Affinity = mergeAffinity(nil, createSpec.Metadata.Affinity)
+
 		volumes[volume.VolumeId] = volume
 
 		operationResult := []cnstypes.BaseCnsVolumeOperationResult{
@@ -391,6 +393,7 @@ func (m *CnsVolumeManager) CnsUpdateVolumeMetadata(ctx *simulator.Context, req *
 				for id, volume := range dsVolumes {
 					if id.Id == updateSpecs.VolumeId.Id {
 						volume.Metadata.EntityMetadata = updateSpecs.Metadata.EntityMetadata
+						volume.Metadata.Affinity = mergeAffinity(volume.Metadata.Affinity, updateSpecs.Metadata.Affinity)
 						operationResult = append(operationResult, &cnstypes.CnsVolumeOperationResult{
 							VolumeId: volume.VolumeId,
 						})
@@ -409,6 +412,46 @@ func (m *CnsVolumeManager) CnsUpdateVolumeMetadata(ctx *simulator.Context, req *
 			Returnval: task.Run(ctx),
 		},
 	}
+}
+
+// mergeAffinity applies the affinity of a volume create or metadata update to the affinity currently held for
+// the volume, following the CNS API semantics:
+//   - a nil update preserves the current affinity,
+//   - a non-empty Zones replaces the whole zone set,
+//   - a non-nil Host replaces the host,
+//   - a part of the update that is not set leaves the current value untouched.
+//
+// Zones are held sorted and without duplicates, as CNS returns them. A nil update returns current as it is;
+// otherwise the result never aliases its inputs. The result is nil when neither zones nor a host remain, as
+// CNS then omits the affinity from query results.
+func mergeAffinity(current, update *cnstypes.CnsVolumeAffinity) *cnstypes.CnsVolumeAffinity {
+	if update == nil {
+		return current
+	}
+
+	merged := &cnstypes.CnsVolumeAffinity{}
+	if current != nil {
+		merged.Zones = slices.Clone(current.Zones)
+		if current.Host != nil {
+			host := *current.Host
+			merged.Host = &host
+		}
+	}
+	if len(update.Zones) != 0 {
+		merged.Zones = slices.Clone(update.Zones)
+	}
+	if update.Host != nil {
+		host := *update.Host
+		merged.Host = &host
+	}
+
+	slices.Sort(merged.Zones)
+	merged.Zones = slices.Compact(merged.Zones)
+
+	if len(merged.Zones) == 0 && merged.Host == nil {
+		return nil
+	}
+	return merged
 }
 
 // CnsAttachVolume simulates AttachVolume call for simulated vc
