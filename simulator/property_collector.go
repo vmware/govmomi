@@ -855,6 +855,28 @@ func (pc *PropertyCollector) apply(ctx *Context, update *types.UpdateSet) types.
 	return nil
 }
 
+// mergeFilterUpdate adds fu to the FilterSet entry for the same filter, if any.
+// PropertyCollector.apply may have already added an entry for objects that
+// entered the filter, in which case those objects are not repeated.
+func mergeFilterUpdate(set []types.PropertyFilterUpdate, fu types.PropertyFilterUpdate) []types.PropertyFilterUpdate {
+	for i := range set {
+		if set[i].Filter != fu.Filter {
+			continue
+		}
+		seen := make(map[types.ManagedObjectReference]bool, len(set[i].ObjectSet))
+		for _, o := range set[i].ObjectSet {
+			seen[o.Obj] = true
+		}
+		for _, o := range fu.ObjectSet {
+			if !seen[o.Obj] {
+				set[i].ObjectSet = append(set[i].ObjectSet, o)
+			}
+		}
+		return set
+	}
+	return append(set, fu)
+}
+
 // pageUpdateSet limits the given UpdateSet to max number of object updates.
 // nil is returned when not truncated, otherwise the remaining UpdateSet.
 func pageUpdateSet(update *types.UpdateSet, max int) *types.UpdateSet {
@@ -1020,7 +1042,7 @@ func (pc *PropertyCollector) WaitForUpdatesEx(ctx *Context, r *types.WaitForUpda
 				}
 
 				if len(fu.ObjectSet) != 0 {
-					set.FilterSet = append(set.FilterSet, fu)
+					set.FilterSet = mergeFilterUpdate(set.FilterSet, fu)
 				}
 			}
 			if len(set.FilterSet) != 0 {

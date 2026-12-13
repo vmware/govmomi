@@ -287,3 +287,78 @@ func TestListViewModify(t *testing.T) {
 		}
 	})
 }
+
+func TestListViewResetOnlyReportsNewObjects(t *testing.T) {
+	Test(func(ctx context.Context, c *vim25.Client) {
+		cv, err := view.NewManager(c).CreateContainerView(ctx, c.ServiceContent.RootFolder, []string{"VirtualMachine"}, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		vms, err := cv.Find(ctx, []string{"VirtualMachine"}, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(vms) < 3 {
+			t.Fatalf("need 3 VMs, have %d", len(vms))
+		}
+
+		list, err := view.NewManager(c).CreateListView(ctx, vms[:2])
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		pc, err := property.DefaultCollector(c).Create(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = pc.Destroy(ctx) }()
+
+		// Same shape as view.TaskView: objects via the ListView, plus a
+		// directly watched object that is not part of the traversal.
+		filter := new(property.WaitFilter).
+			Add(list.Reference(), "VirtualMachine", []string{"name"}, list.TraversalSpec()).
+			Add(c.ServiceContent.RootFolder, "Folder", []string{"name"})
+		if _, err = pc.CreateFilter(ctx, filter.CreateFilter); err != nil {
+			t.Fatal(err)
+		}
+
+		enters := func(version string) ([]types.ManagedObjectReference, string) {
+			res, err := methods.WaitForUpdatesEx(ctx, c, &types.WaitForUpdatesEx{
+				This:    pc.Reference(),
+				Version: version,
+				Options: &types.WaitOptions{MaxWaitSeconds: types.NewInt32(1)},
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if res.Returnval == nil {
+				return nil, version
+			}
+			var refs []types.ManagedObjectReference
+			for _, fs := range res.Returnval.FilterSet {
+				for _, o := range fs.ObjectSet {
+					if o.Kind == types.ObjectUpdateKindEnter {
+						refs = append(refs, o.Obj)
+					}
+				}
+			}
+			return refs, res.Returnval.Version
+		}
+
+		initial, v := enters("")
+		if len(initial) != 3 {
+			t.Fatalf("initial enter=%v", initial)
+		}
+
+		// Reset the ListView with the same 2 VMs plus a new one:
+		// only the new VM should be reported, not every object again.
+		if _, err = list.Reset(ctx, vms[:3]); err != nil {
+			t.Fatal(err)
+		}
+
+		updated, _ := enters(v)
+		if len(updated) != 1 || updated[0] != vms[2] {
+			t.Errorf("after reset enter=%v, want only %s", updated, vms[2])
+		}
+	})
+}
