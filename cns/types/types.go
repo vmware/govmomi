@@ -270,6 +270,30 @@ type CnsQueryVolumeResponse struct {
 	Returnval CnsQueryResult `xml:"returnval" json:"returnval"`
 }
 
+type CnsQueryAllocatedDiskAreas CnsQueryAllocatedDiskAreasRequestType
+
+func init() {
+	types.Add("vsan:CnsQueryAllocatedDiskAreas", reflect.TypeOf((*CnsQueryAllocatedDiskAreas)(nil)).Elem())
+}
+
+type CnsQueryAllocatedDiskAreasRequestType struct {
+	This        types.ManagedObjectReference `xml:"_this" json:"-"`
+	VolumeId    CnsVolumeId                  `xml:"volumeId" json:"volumeId"`
+	SnapshotId  CnsSnapshotId                `xml:"snapshotId" json:"snapshotId"`
+	StartOffset int64                        `xml:"startOffset" json:"startOffset"`
+	// Length is the number of bytes to examine. A nil length extends the
+	// query to the end of the volume. A specified length must be positive.
+	Length *int64 `xml:"length,omitempty" json:"length,omitempty"`
+}
+
+func init() {
+	types.Add("vsan:CnsQueryAllocatedDiskAreasRequestType", reflect.TypeOf((*CnsQueryAllocatedDiskAreasRequestType)(nil)).Elem())
+}
+
+type CnsQueryAllocatedDiskAreasResponse struct {
+	Returnval types.ManagedObjectReference `xml:"returnval" json:"returnval"`
+}
+
 type CnsQueryVolumeInfo CnsQueryVolumeInfoRequestType
 
 func init() {
@@ -359,6 +383,18 @@ type CnsVolumeOperationBatchResult struct {
 
 func init() {
 	types.Add("CnsVolumeOperationBatchResult", reflect.TypeOf((*CnsVolumeOperationBatchResult)(nil)).Elem())
+}
+
+type CnsQueryAllocatedDiskAreasResult struct {
+	CnsVolumeOperationResult
+
+	DiskChangeInfo *types.DiskChangeInfo `xml:"diskChangeInfo,omitempty" json:"diskChangeInfo,omitempty"`
+}
+
+func init() {
+	resultType := reflect.TypeOf((*CnsQueryAllocatedDiskAreasResult)(nil)).Elem()
+	types.Add("CnsQueryAllocatedDiskAreasResult", resultType)
+	types.Add("vsan:CnsQueryAllocatedDiskAreasResult", resultType)
 }
 
 type CnsPlacementResult struct {

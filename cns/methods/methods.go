@@ -151,6 +151,26 @@ func CnsQueryVolume(ctx context.Context, r soap.RoundTripper, req *types.CnsQuer
 	return resBody.Res, nil
 }
 
+type CnsQueryAllocatedDiskAreasBody struct {
+	Req    *types.CnsQueryAllocatedDiskAreas         `xml:"urn:vsan CnsQueryAllocatedDiskAreas,omitempty"`
+	Res    *types.CnsQueryAllocatedDiskAreasResponse `xml:"urn:vsan CnsQueryAllocatedDiskAreasResponse,omitempty"`
+	Fault_ *soap.Fault                               `xml:"http://schemas.xmlsoap.org/soap/envelope/ Fault,omitempty"`
+}
+
+func (b *CnsQueryAllocatedDiskAreasBody) Fault() *soap.Fault { return b.Fault_ }
+
+func CnsQueryAllocatedDiskAreas(ctx context.Context, r soap.RoundTripper, req *types.CnsQueryAllocatedDiskAreas) (*types.CnsQueryAllocatedDiskAreasResponse, error) {
+	var reqBody, resBody CnsQueryAllocatedDiskAreasBody
+
+	reqBody.Req = req
+
+	if err := r.RoundTrip(ctx, &reqBody, &resBody); err != nil {
+		return nil, err
+	}
+
+	return resBody.Res, nil
+}
+
 type CnsQueryVolumeInfoBody struct {
 	Req    *types.CnsQueryVolumeInfo         `xml:"urn:vsan CnsQueryVolumeInfo,omitempty"`
 	Res    *types.CnsQueryVolumeInfoResponse `xml:"urn:vsan CnsQueryVolumeInfoResponse,omitempty"`

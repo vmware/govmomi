@@ -42,7 +42,6 @@ func TestClient(t *testing.T) {
 	enableDebug := os.Getenv("CNS_DEBUG")
 	soapTraceDirectory := ".soap"
 
-	url := os.Getenv("CNS_VC_URL") // example: export CNS_VC_URL='https://username:password@vc-ip/sdk'
 	datacenter := os.Getenv("CNS_DATACENTER")
 	datastore := os.Getenv("CNS_DATASTORE")
 	datastore2 := os.Getenv("CNS_DATASTORE2")
@@ -89,14 +88,10 @@ func TestClient(t *testing.T) {
 	// example: export CNS_SPBM_POLICY_ID_4_RECONFIG=6f64d90e-2ad5-4c4d-8cbc-a3330ebc496c
 	spbmPolicyId4Reconfig := os.Getenv("CNS_SPBM_POLICY_ID_4_RECONFIG")
 
-	if url == "" || datacenter == "" || datastore == "" {
-		t.Skip("CNS_VC_URL or CNS_DATACENTER or CNS_DATASTORE is not set")
+	if datacenter == "" || datastore == "" {
+		t.Skip("CNS_DATACENTER and CNS_DATASTORE must be set")
 	}
 	resourcePoolPath := os.Getenv("CNS_RESOURCE_POOL_PATH") // example "/datacenter-name/host/host-ip/Resources" or  /datacenter-name/host/cluster-name/Resources
-	u, err := soap.ParseURL(url)
-	if err != nil {
-		t.Fatal(err)
-	}
 
 	if enableDebug == "true" {
 		if _, err := os.Stat(soapTraceDirectory); os.IsNotExist(err) {
@@ -109,29 +104,13 @@ func TestClient(t *testing.T) {
 	}
 
 	ctx := context.Background()
-	c, err := govmomi.NewClient(ctx, u, true)
-	if err != nil {
-		t.Fatal(err)
-	}
-	cnsClient, err := NewClient(ctx, c.Client)
-	if err != nil {
-		t.Fatal(err)
-	}
-	finder := find.NewFinder(cnsClient.vim25Client, false)
-	dc, err := finder.Datacenter(ctx, datacenter)
-	if err != nil {
-		t.Fatal(err)
-	}
-	finder.SetDatacenter(dc)
-	ds, err := finder.Datastore(ctx, datastore)
-	if err != nil {
-		t.Fatal(err)
-	}
+	c, cnsClient := createCnsClient(ctx, t)
+	finder, ds := findTestDatastore(ctx, t, cnsClient, datacenter, datastore)
 
 	props := []string{"info", "summary"}
 	pc := property.DefaultCollector(c.Client)
 	var dsSummaries []mo.Datastore
-	err = pc.Retrieve(ctx, []vim25types.ManagedObjectReference{ds.Reference()}, props, &dsSummaries)
+	err := pc.Retrieve(ctx, []vim25types.ManagedObjectReference{ds.Reference()}, props, &dsSummaries)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1860,44 +1839,20 @@ func TestClient(t *testing.T) {
 func TestUnregisterVolume(t *testing.T) {
 	ctx := context.Background()
 	// Setup: create a CNS client and a volume to unregister
-	url := os.Getenv("CNS_VC_URL")
-	if url == "" {
-		t.Skip("CNS_VC_URL is not set")
-	}
 	datacenter := os.Getenv("CNS_DATACENTER")
 	datastore := os.Getenv("CNS_DATASTORE")
-	u, err := soap.ParseURL(url)
-	if err != nil {
-		t.Fatal(err)
-	}
-	c, err := govmomi.NewClient(ctx, u, true)
-	if err != nil {
-		t.Fatal(err)
-	}
+	c, cnsClient := createCnsClient(ctx, t)
 
 	if !isvSphereVersion91orAbove(context.Background(), c.ServiceContent.About) {
 		t.Skip("This test requires vSphere 9.1 or above")
 	}
 
-	cnsClient, err := NewClient(ctx, c.Client)
-	if err != nil {
-		t.Fatal(err)
-	}
-	finder := find.NewFinder(cnsClient.vim25Client, false)
-	dc, err := finder.Datacenter(ctx, datacenter)
-	if err != nil {
-		t.Fatal(err)
-	}
-	finder.SetDatacenter(dc)
-	ds, err := finder.Datastore(ctx, datastore)
-	if err != nil {
-		t.Fatal(err)
-	}
+	_, ds := findTestDatastore(ctx, t, cnsClient, datacenter, datastore)
 
 	props := []string{"info", "summary"}
 	pc := property.DefaultCollector(c.Client)
 	var dsSummaries []mo.Datastore
-	err = pc.Retrieve(ctx, []vim25types.ManagedObjectReference{ds.Reference()}, props, &dsSummaries)
+	err := pc.Retrieve(ctx, []vim25types.ManagedObjectReference{ds.Reference()}, props, &dsSummaries)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1999,16 +1954,12 @@ func TestUnregisterVolume(t *testing.T) {
 	t.Logf("Volume unregistered successfully: %s", volumeId)
 }
 
-// TestBlockVolumeCBT exercises CnsSetVolumeControlFlags, CnsClearVolumeControlFlags,
-// QueryVolume changedBlockTracking (CnsVolumeCBTStatus), and snapshot changedBlockTrackingId.
-// Requires vSphere 9.2.0 or later.
-func TestBlockVolumeCBT(t *testing.T) {
-	ctx := context.Background()
-	url := os.Getenv("CNS_VC_URL")
-	datacenter := os.Getenv("CNS_DATACENTER")
-	datastore := os.Getenv("CNS_DATASTORE")
-	if url == "" || datacenter == "" || datastore == "" {
-		t.Skip("CNS_VC_URL, CNS_DATACENTER, and CNS_DATASTORE must be set")
+func createCnsClient(ctx context.Context, t *testing.T) (*govmomi.Client, *Client) {
+	t.Helper()
+
+	url := os.Getenv("CNS_VC_URL") // example: export CNS_VC_URL='https://username:password@vc-ip/sdk'
+	if url == "" {
+		t.Skip("CNS_VC_URL must be set")
 	}
 	u, err := soap.ParseURL(url)
 	if err != nil {
@@ -2018,14 +1969,16 @@ func TestBlockVolumeCBT(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !isvSphereVersion92orAbove(ctx, c.ServiceContent.About) {
-		t.Skip("This test requires vSphere 9.2.0 or above")
-	}
-
 	cnsClient, err := NewClient(ctx, c.Client)
 	if err != nil {
 		t.Fatal(err)
 	}
+	return c, cnsClient
+}
+
+func findTestDatastore(ctx context.Context, t *testing.T, cnsClient *Client, datacenter, datastore string) (*find.Finder, *object.Datastore) {
+	t.Helper()
+
 	finder := find.NewFinder(cnsClient.vim25Client, false)
 	dc, err := finder.Datacenter(ctx, datacenter)
 	if err != nil {
@@ -2036,6 +1989,18 @@ func TestBlockVolumeCBT(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	return finder, ds
+}
+
+func createTestBlockVolume(ctx context.Context, t *testing.T, cnsClient *Client, namePrefix string, capacityInMb int64) cnstypes.CnsVolumeId {
+	t.Helper()
+
+	datacenter := os.Getenv("CNS_DATACENTER")
+	datastore := os.Getenv("CNS_DATASTORE")
+	if datacenter == "" || datastore == "" {
+		t.Skip("CNS_DATACENTER and CNS_DATASTORE must be set")
+	}
+	_, ds := findTestDatastore(ctx, t, cnsClient, datacenter, datastore)
 
 	var dsList []vim25types.ManagedObjectReference
 	dsList = append(dsList, ds.Reference())
@@ -2048,7 +2013,7 @@ func TestBlockVolumeCBT(t *testing.T) {
 		ClusterDistribution: "OpenShift",
 	}
 
-	volumeName := "pvc-cbt-" + uuid.New().String()
+	volumeName := namePrefix + uuid.New().String()
 	cnsVolumeCreateSpec := cnstypes.CnsVolumeCreateSpec{
 		Name:       volumeName,
 		VolumeType: string(cnstypes.CnsVolumeTypeBlock),
@@ -2057,49 +2022,11 @@ func TestBlockVolumeCBT(t *testing.T) {
 		},
 		BackingObjectDetails: &cnstypes.CnsBlockBackingDetails{
 			CnsBackingObjectDetails: cnstypes.CnsBackingObjectDetails{
-				CapacityInMb: 5120,
+				CapacityInMb: capacityInMb,
 			},
 		},
 		Datastores: dsList,
 	}
-	var volumeID, snapshotID string
-	t.Cleanup(func() {
-		cctx := context.Background()
-		if snapshotID != "" && volumeID != "" {
-			delSnap := []cnstypes.CnsSnapshotDeleteSpec{{
-				VolumeId:   cnstypes.CnsVolumeId{Id: volumeID},
-				SnapshotId: cnstypes.CnsSnapshotId{Id: snapshotID},
-			}}
-			task, err := cnsClient.DeleteSnapshots(cctx, delSnap)
-			if err != nil {
-				t.Logf("cleanup DeleteSnapshots: %v", err)
-			} else if taskInfo, err := GetTaskInfo(cctx, task); err != nil {
-				t.Logf("cleanup GetTaskInfo DeleteSnapshots: %v", err)
-			} else if taskResult, err := GetTaskResult(cctx, taskInfo); err != nil {
-				t.Logf("cleanup GetTaskResult DeleteSnapshots: %v", err)
-			} else if taskResult != nil {
-				if op := taskResult.GetCnsVolumeOperationResult(); op != nil && op.Fault != nil {
-					t.Logf("cleanup DeleteSnapshots fault: %+v", op.Fault)
-				}
-			}
-		}
-		if volumeID != "" {
-			delVol := []cnstypes.CnsVolumeId{{Id: volumeID}}
-			task, err := cnsClient.DeleteVolume(cctx, delVol, true)
-			if err != nil {
-				t.Logf("cleanup DeleteVolume: %v", err)
-			} else if taskInfo, err := GetTaskInfo(cctx, task); err != nil {
-				t.Logf("cleanup GetTaskInfo DeleteVolume: %v", err)
-			} else if taskResult, err := GetTaskResult(cctx, taskInfo); err != nil {
-				t.Logf("cleanup GetTaskResult DeleteVolume: %v", err)
-			} else if taskResult != nil {
-				if op := taskResult.GetCnsVolumeOperationResult(); op != nil && op.Fault != nil {
-					t.Logf("cleanup DeleteVolume fault: %+v", op.Fault)
-				}
-			}
-		}
-	})
-
 	createTask, err := cnsClient.CreateVolume(ctx, []cnstypes.CnsVolumeCreateSpec{cnsVolumeCreateSpec})
 	if err != nil {
 		t.Fatal(err)
@@ -2119,48 +2046,35 @@ func TestBlockVolumeCBT(t *testing.T) {
 	if createVolumeOperationRes.Fault != nil {
 		t.Fatalf("create volume fault: %+v", createVolumeOperationRes.Fault)
 	}
-	volumeID = createVolumeOperationRes.VolumeId.Id
-	t.Logf("CBT test: created block volume %q", volumeID)
+	volumeID := createVolumeOperationRes.VolumeId
+	if volumeID.Id == "" {
+		t.Fatal("empty volume ID")
+	}
+	t.Cleanup(func() {
+		cctx := context.Background()
+		delVol := []cnstypes.CnsVolumeId{volumeID}
+		task, err := cnsClient.DeleteVolume(cctx, delVol, true)
+		if err != nil {
+			t.Logf("cleanup DeleteVolume: %v", err)
+		} else if taskInfo, err := GetTaskInfo(cctx, task); err != nil {
+			t.Logf("cleanup GetTaskInfo DeleteVolume: %v", err)
+		} else if taskResult, err := GetTaskResult(cctx, taskInfo); err != nil {
+			t.Logf("cleanup GetTaskResult DeleteVolume: %v", err)
+		} else if taskResult != nil {
+			if op := taskResult.GetCnsVolumeOperationResult(); op != nil && op.Fault != nil {
+				t.Logf("cleanup DeleteVolume fault: %+v", op.Fault)
+			}
+		}
+	})
+	return volumeID
+}
 
-	cbtFlag := string(cnstypes.CnsVolumeControlFlagsEnableChangedBlockTracking)
-	err = cnsClient.SetVolumeControlFlags(ctx, []cnstypes.CnsVolumeControlFlagsSpec{{
-		VolumeId:     cnstypes.CnsVolumeId{Id: volumeID},
-		ControlFlags: []string{cbtFlag},
-	}})
-	if err != nil {
-		t.Fatalf("SetVolumeControlFlags(enable CBT): %v", err)
-	}
-
-	queryFilter := cnstypes.CnsQueryFilter{
-		VolumeIds: []cnstypes.CnsVolumeId{{Id: volumeID}},
-	}
-	queryResult, err := cnsClient.QueryVolume(ctx, &queryFilter)
-	if err != nil {
-		t.Fatalf("QueryVolume after enabling CBT: %v", err)
-	}
-	if len(queryResult.Volumes) != 1 {
-		t.Fatalf("QueryVolume: want 1 volume, got %d", len(queryResult.Volumes))
-	}
-	if queryResult.Volumes[0].ChangedBlockTracking != cnstypes.CnsVolumeCBTStatusEnabled {
-		t.Fatalf("expected CBT enabled on volume, changedBlockTracking=%q (want %q)",
-			queryResult.Volumes[0].ChangedBlockTracking, cnstypes.CnsVolumeCBTStatusEnabled)
-	}
-
-	queryByCBT := cnstypes.CnsQueryFilter{
-		VolumeIds:            []cnstypes.CnsVolumeId{{Id: volumeID}},
-		ChangedBlockTracking: cnstypes.CnsVolumeCBTStatusEnabled,
-	}
-	queryByCBTResult, err := cnsClient.QueryVolume(ctx, &queryByCBT)
-	if err != nil {
-		t.Fatalf("QueryVolume with ChangedBlockTracking=%s: %v", cnstypes.CnsVolumeCBTStatusEnabled, err)
-	}
-	if len(queryByCBTResult.Volumes) != 1 {
-		t.Fatalf("QueryVolume with CBT filter: want 1 volume, got %d", len(queryByCBTResult.Volumes))
-	}
+func createTestBlockSnapshot(ctx context.Context, t *testing.T, cnsClient *Client, volumeID cnstypes.CnsVolumeId, description string) cnstypes.CnsSnapshot {
+	t.Helper()
 
 	cnsSnapshotCreateSpec := cnstypes.CnsSnapshotCreateSpec{
-		VolumeId:    cnstypes.CnsVolumeId{Id: volumeID},
-		Description: "cbt-test-snapshot",
+		VolumeId:    volumeID,
+		Description: description,
 	}
 	createSnapshotsTask, err := cnsClient.CreateSnapshots(ctx, []cnstypes.CnsSnapshotCreateSpec{cnsSnapshotCreateSpec})
 	if err != nil {
@@ -2184,16 +2098,137 @@ func TestBlockVolumeCBT(t *testing.T) {
 	if !ok {
 		t.Fatalf("unexpected create snapshot result type %T", createSnapshotsTaskResult)
 	}
-	snapshotID = snapshotCreateResult.Snapshot.SnapshotId.Id
-	if snapshotCreateResult.Snapshot.ChangedBlockTrackingId == "" {
-		t.Fatalf("expected non-empty changedBlockTrackingId (CBT change id) on snapshot, got %q",
-			snapshotCreateResult.Snapshot.ChangedBlockTrackingId)
+	snapshotID := snapshotCreateResult.Snapshot.SnapshotId
+	if snapshotID.Id == "" {
+		t.Fatal("empty snapshot ID")
 	}
-	t.Logf("snapshot %q changedBlockTrackingId=%q", snapshotID, snapshotCreateResult.Snapshot.ChangedBlockTrackingId)
+	t.Cleanup(func() {
+		cctx := context.Background()
+		delSnap := []cnstypes.CnsSnapshotDeleteSpec{{
+			VolumeId:   volumeID,
+			SnapshotId: snapshotID,
+		}}
+		task, err := cnsClient.DeleteSnapshots(cctx, delSnap)
+		if err != nil {
+			t.Logf("cleanup DeleteSnapshots: %v", err)
+		} else if taskInfo, err := GetTaskInfo(cctx, task); err != nil {
+			t.Logf("cleanup GetTaskInfo DeleteSnapshots: %v", err)
+		} else if taskResult, err := GetTaskResult(cctx, taskInfo); err != nil {
+			t.Logf("cleanup GetTaskResult DeleteSnapshots: %v", err)
+		} else if taskResult != nil {
+			if op := taskResult.GetCnsVolumeOperationResult(); op != nil && op.Fault != nil {
+				t.Logf("cleanup DeleteSnapshots fault: %+v", op.Fault)
+			}
+		}
+	})
+	return snapshotCreateResult.Snapshot
+}
+
+func TestAllocatedDiskArea(t *testing.T) {
+	if _, ok := os.LookupEnv("CNS_CBT_TESTS"); !ok {
+		t.Skip("CNS_CBT_TESTS must be set")
+	}
+	ctx := t.Context()
+	c, cnsClient := createCnsClient(ctx, t)
+	if !isvSphereVersion92orAbove(ctx, c.ServiceContent.About) {
+		t.Skip("This test requires vSphere 9.2.0 or above")
+	}
+	const capacityMiB = 16
+	volumeID := createTestBlockVolume(ctx, t, cnsClient, "pvc-allocated-disk-area-", capacityMiB)
+	snapshot := createTestBlockSnapshot(ctx, t, cnsClient, volumeID, "allocated-disk-area-test-snapshot")
+
+	task, err := cnsClient.QueryAllocatedDiskAreas(ctx, volumeID, snapshot.SnapshotId, 0, nil)
+	if err != nil {
+		t.Fatalf("QueryAllocatedDiskAreas: %v", err)
+	}
+	taskInfo, err := GetTaskInfo(ctx, task)
+	if err != nil {
+		t.Fatalf("QueryAllocatedDiskAreas task: %v", err)
+	}
+	result, err := GetTaskResult(ctx, taskInfo)
+	if err != nil {
+		t.Fatalf("QueryAllocatedDiskAreas task result: %v", err)
+	}
+	queryResult, ok := result.(*cnstypes.CnsQueryAllocatedDiskAreasResult)
+	if !ok {
+		t.Fatalf("QueryAllocatedDiskAreas returned %T, want *CnsQueryAllocatedDiskAreasResult", result)
+	}
+	if queryResult.Fault != nil {
+		t.Fatalf("QueryAllocatedDiskAreas fault: %+v", queryResult.Fault)
+	}
+	info := queryResult.DiskChangeInfo
+	if info == nil {
+		t.Fatal("QueryAllocatedDiskAreas returned no DiskChangeInfo")
+	}
+	const capacityBytes = capacityMiB * 1024 * 1024
+	if info.StartOffset != 0 || info.Length != capacityBytes {
+		t.Errorf("QueryAllocatedDiskAreas examined offset %d and length %d, want offset 0 and length %d bytes",
+			info.StartOffset, info.Length, capacityBytes)
+	}
+}
+
+// TestBlockVolumeCBT exercises CnsSetVolumeControlFlags, CnsClearVolumeControlFlags,
+// QueryVolume changedBlockTracking (CnsVolumeCBTStatus), and snapshot changedBlockTrackingId.
+// Requires vSphere 9.2.0 or later.
+func TestBlockVolumeCBT(t *testing.T) {
+	if _, ok := os.LookupEnv("CNS_CBT_TESTS"); !ok {
+		t.Skip("CNS_CBT_TESTS must be set")
+	}
+	ctx := context.Background()
+	c, cnsClient := createCnsClient(ctx, t)
+	if !isvSphereVersion92orAbove(ctx, c.ServiceContent.About) {
+		t.Skip("This test requires vSphere 9.2.0 or above")
+	}
+	volumeID := createTestBlockVolume(ctx, t, cnsClient, "pvc-cbt-", 5120)
+	t.Logf("CBT test: created block volume %q", volumeID.Id)
+
+	cbtFlag := string(cnstypes.CnsVolumeControlFlagsEnableChangedBlockTracking)
+	err := cnsClient.SetVolumeControlFlags(ctx, []cnstypes.CnsVolumeControlFlagsSpec{{
+		VolumeId:     volumeID,
+		ControlFlags: []string{cbtFlag},
+	}})
+	if err != nil {
+		t.Fatalf("SetVolumeControlFlags(enable CBT): %v", err)
+	}
+
+	queryFilter := cnstypes.CnsQueryFilter{
+		VolumeIds: []cnstypes.CnsVolumeId{volumeID},
+	}
+	queryResult, err := cnsClient.QueryVolume(ctx, &queryFilter)
+	if err != nil {
+		t.Fatalf("QueryVolume after enabling CBT: %v", err)
+	}
+	if len(queryResult.Volumes) != 1 {
+		t.Fatalf("QueryVolume: want 1 volume, got %d", len(queryResult.Volumes))
+	}
+	if queryResult.Volumes[0].ChangedBlockTracking != cnstypes.CnsVolumeCBTStatusEnabled {
+		t.Fatalf("expected CBT enabled on volume, changedBlockTracking=%q (want %q)",
+			queryResult.Volumes[0].ChangedBlockTracking, cnstypes.CnsVolumeCBTStatusEnabled)
+	}
+
+	queryByCBT := cnstypes.CnsQueryFilter{
+		VolumeIds:            []cnstypes.CnsVolumeId{volumeID},
+		ChangedBlockTracking: cnstypes.CnsVolumeCBTStatusEnabled,
+	}
+	queryByCBTResult, err := cnsClient.QueryVolume(ctx, &queryByCBT)
+	if err != nil {
+		t.Fatalf("QueryVolume with ChangedBlockTracking=%s: %v", cnstypes.CnsVolumeCBTStatusEnabled, err)
+	}
+	if len(queryByCBTResult.Volumes) != 1 {
+		t.Fatalf("QueryVolume with CBT filter: want 1 volume, got %d", len(queryByCBTResult.Volumes))
+	}
+
+	snapshot := createTestBlockSnapshot(ctx, t, cnsClient, volumeID, "cbt-test-snapshot")
+	snapshotID := snapshot.SnapshotId.Id
+	if snapshot.ChangedBlockTrackingId == "" {
+		t.Fatalf("expected non-empty changedBlockTrackingId (CBT change id) on snapshot, got %q",
+			snapshot.ChangedBlockTrackingId)
+	}
+	t.Logf("snapshot %q changedBlockTrackingId=%q", snapshotID, snapshot.ChangedBlockTrackingId)
 
 	snapshotQueryFilter := cnstypes.CnsSnapshotQueryFilter{
 		SnapshotQuerySpecs: []cnstypes.CnsSnapshotQuerySpec{{
-			VolumeId:   cnstypes.CnsVolumeId{Id: volumeID},
+			VolumeId:   volumeID,
 			SnapshotId: &cnstypes.CnsSnapshotId{Id: snapshotID},
 		}},
 	}
@@ -2223,7 +2258,7 @@ func TestBlockVolumeCBT(t *testing.T) {
 	t.Logf("snapshot %q changedBlockTrackingId=%q (from QuerySnapshots)", snapshotID, queriedSnap.ChangedBlockTrackingId)
 
 	err = cnsClient.ClearVolumeControlFlags(ctx, []cnstypes.CnsVolumeControlFlagsSpec{{
-		VolumeId:     cnstypes.CnsVolumeId{Id: volumeID},
+		VolumeId:     volumeID,
 		ControlFlags: []string{cbtFlag},
 	}})
 	if err != nil {
@@ -2246,44 +2281,20 @@ func TestBlockVolumeCBT(t *testing.T) {
 func TestHandleCnsNotRegisteredFault(t *testing.T) {
 	ctx := context.Background()
 	// Setup: create a CNS client and a volume to unregister
-	url := os.Getenv("CNS_VC_URL")
-	if url == "" {
-		t.Skip("CNS_VC_URL is not set")
-	}
 	datacenter := os.Getenv("CNS_DATACENTER")
 	datastore := os.Getenv("CNS_DATASTORE")
-	u, err := soap.ParseURL(url)
-	if err != nil {
-		t.Fatal(err)
-	}
-	c, err := govmomi.NewClient(ctx, u, true)
-	if err != nil {
-		t.Fatal(err)
-	}
+	c, cnsClient := createCnsClient(ctx, t)
 
 	if !isvSphereVersion91orAbove(context.Background(), c.ServiceContent.About) {
 		t.Skip("This test requires vSphere 9.1 or above")
 	}
 
-	cnsClient, err := NewClient(ctx, c.Client)
-	if err != nil {
-		t.Fatal(err)
-	}
-	finder := find.NewFinder(cnsClient.vim25Client, false)
-	dc, err := finder.Datacenter(ctx, datacenter)
-	if err != nil {
-		t.Fatal(err)
-	}
-	finder.SetDatacenter(dc)
-	ds, err := finder.Datastore(ctx, datastore)
-	if err != nil {
-		t.Fatal(err)
-	}
+	_, ds := findTestDatastore(ctx, t, cnsClient, datacenter, datastore)
 
 	props := []string{"info", "summary"}
 	pc := property.DefaultCollector(c.Client)
 	var dsSummaries []mo.Datastore
-	err = pc.Retrieve(ctx, []vim25types.ManagedObjectReference{ds.Reference()}, props, &dsSummaries)
+	err := pc.Retrieve(ctx, []vim25types.ManagedObjectReference{ds.Reference()}, props, &dsSummaries)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -2507,42 +2518,21 @@ func TestHandleCnsNotRegisteredFault(t *testing.T) {
 // names a policy with StorageLocality=HostLocalStorage, as in TestClient. vCenter needs the HostLocalStorageSupport
 // feature enabled, and a host-local datastore: VMFS, mounted on exactly one host.
 func TestVolumeAffinity(t *testing.T) {
-	url := os.Getenv("CNS_VC_URL")
 	datacenter := os.Getenv("CNS_DATACENTER")
 	datastore := os.Getenv("CNS_DATASTORE")
-	if url == "" || datacenter == "" || datastore == "" {
-		t.Skip("CNS_VC_URL or CNS_DATACENTER or CNS_DATASTORE is not set")
+	if datacenter == "" || datastore == "" {
+		t.Skip("CNS_DATACENTER and CNS_DATASTORE must be set")
 	}
 	if os.Getenv("CNS_RUN_VOLUME_AFFINITY_TESTS") != "true" {
 		t.Skip("CNS_RUN_VOLUME_AFFINITY_TESTS is not set to true")
 	}
 
 	ctx := context.Background()
-	u, err := soap.ParseURL(url)
-	if err != nil {
-		t.Fatal(err)
-	}
-	c, err := govmomi.NewClient(ctx, u, true)
-	if err != nil {
-		t.Fatal(err)
-	}
+	c, cnsClient := createCnsClient(ctx, t)
 	if !isvSphereVersion92orAbove(ctx, c.ServiceContent.About) {
 		t.Skip("This test requires vSphere 9.2 or above")
 	}
-	cnsClient, err := NewClient(ctx, c.Client)
-	if err != nil {
-		t.Fatal(err)
-	}
-	finder := find.NewFinder(cnsClient.vim25Client, false)
-	dc, err := finder.Datacenter(ctx, datacenter)
-	if err != nil {
-		t.Fatal(err)
-	}
-	finder.SetDatacenter(dc)
-	ds, err := finder.Datastore(ctx, datastore)
-	if err != nil {
-		t.Fatal(err)
-	}
+	finder, ds := findTestDatastore(ctx, t, cnsClient, datacenter, datastore)
 
 	// Use a host that mounts the datastore, so the host affinity is one the volume can be accessed from.
 	attachedHosts, err := ds.AttachedHosts(ctx)
