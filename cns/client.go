@@ -169,6 +169,30 @@ func (c *Client) QueryVolume(ctx context.Context, queryFilter cnstypes.BaseCnsQu
 	return &res.Returnval, nil
 }
 
+// QueryAllocatedDiskAreas starts a task that queries allocated extents in a block
+// volume snapshot, including extents inherited from snapshots and linked-clone parents.
+// The task returns a CnsVolumeOperationBatchResult containing one
+// CnsQueryAllocatedDiskAreasResult. Its DiskChangeInfo describes the examined
+// range and allocated extents on success. Its Fault describes a query failure.
+// Offsets and lengths are in bytes. A nil length queries to the end of the volume.
+// The returned range may be shorter than requested. To continue, advance to the
+// returned StartOffset + Length and subtract the returned Length from any
+// remaining requested length.
+func (c *Client) QueryAllocatedDiskAreas(ctx context.Context, volumeID cnstypes.CnsVolumeId, snapshotID cnstypes.CnsSnapshotId, startOffset int64, length *int64) (*object.Task, error) {
+	req := cnstypes.CnsQueryAllocatedDiskAreas{
+		This:        CnsVolumeManagerInstance,
+		VolumeId:    volumeID,
+		SnapshotId:  snapshotID,
+		StartOffset: startOffset,
+		Length:      length,
+	}
+	res, err := methods.CnsQueryAllocatedDiskAreas(ctx, c, &req)
+	if err != nil {
+		return nil, err
+	}
+	return object.NewTask(c.vim25Client, res.Returnval), nil
+}
+
 // QueryVolumeInfo calls the CNS QueryVolumeInfo API and return a task, from which we can extract VolumeInfo
 // containing VStorageObject
 func (c *Client) QueryVolumeInfo(ctx context.Context, volumeIDList []cnstypes.CnsVolumeId) (*object.Task, error) {
