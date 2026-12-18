@@ -165,7 +165,7 @@ func (cmd *console) Run(ctx context.Context, f *flag.FlagSet) error {
 
 		link = u.String()
 	} else {
-		link = fmt.Sprintf("vmrc://clone:%s@%s/?moid=%s", ticket, u.Hostname(), vm.Reference().Value)
+		link = fmt.Sprintf("vmrc://clone:%s@%s/?moid=%s", ticket, u.Host, vm.Reference().Value)
 	}
 
 	fmt.Fprintln(cmd.Out, link)
