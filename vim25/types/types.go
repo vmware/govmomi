@@ -82818,7 +82818,7 @@ type VAppOvfSectionInfo struct {
 	DynamicData
 
 	// A unique key to identify a section.
-	Key int32 `xml:"key,omitempty" json:"key,omitempty"`
+	Key int32 `xml:"key" json:"key,omitempty"`
 	// The namespace for the value in xsi:type attribute.
 	Namespace string `xml:"namespace,omitempty" json:"namespace,omitempty"`
 	// The value of the xsi:type attribute not including the namespace prefix.
