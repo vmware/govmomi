@@ -64,14 +64,34 @@ func (imp *Importer) ReadManifest(fpath string) error {
 }
 
 func (imp *Importer) ImportVApp(ctx context.Context, fpath string, opts Options) (*nfc.LeaseInfo, *nfc.Lease, error) {
-	o, err := ReadOvf(fpath, imp.Archive)
+	spec, err := imp.importSpec(ctx, fpath, opts)
 	if err != nil {
 		return nil, nil, err
 	}
 
+	lease, err := imp.ResourcePool.ImportVApp(ctx, spec.ImportSpec, imp.Folder, imp.Host)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	info, err := lease.Wait(ctx, spec.FileItem)
+	if err != nil {
+		_ = lease.Abort(ctx, nil)
+		return nil, nil, err
+	}
+
+	return info, lease, nil
+}
+
+func (imp *Importer) importSpec(ctx context.Context, fpath string, opts Options) (*types.OvfCreateImportSpecResult, error) {
+	o, err := ReadOvf(fpath, imp.Archive)
+	if err != nil {
+		return nil, err
+	}
+
 	e, err := ReadEnvelope(o)
 	if err != nil {
-		return nil, nil, fmt.Errorf("failed to parse ovf: %s", err)
+		return nil, fmt.Errorf("failed to parse ovf: %s", err)
 	}
 
 	if e.VirtualSystem != nil {
@@ -98,7 +118,7 @@ func (imp *Importer) ImportVApp(ctx context.Context, fpath string, opts Options)
 
 	nmap, err := imp.NetworkMap(ctx, e, opts.NetworkMapping)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 
 	cisp := types.OvfCreateImportSpecParams{
@@ -116,10 +136,10 @@ func (imp *Importer) ImportVApp(ctx context.Context, fpath string, opts Options)
 	m := ovf.NewManager(imp.Client)
 	spec, err := m.CreateImportSpec(ctx, string(o), imp.ResourcePool, imp.Datastore, &cisp)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	if spec.Error != nil {
-		return nil, nil, &task.Error{LocalizedMethodFault: &spec.Error[0]}
+		return nil, &task.Error{LocalizedMethodFault: &spec.Error[0]}
 	}
 	if spec.Warning != nil {
 		for _, w := range spec.Warning {
@@ -138,25 +158,25 @@ func (imp *Importer) ImportVApp(ctx context.Context, fpath string, opts Options)
 
 	if imp.VerifyManifest {
 		if err := imp.ReadManifest(fpath); err != nil {
-			return nil, nil, err
+			return nil, err
 		}
 	}
 
-	lease, err := imp.ResourcePool.ImportVApp(ctx, spec.ImportSpec, imp.Folder, imp.Host)
-	if err != nil {
-		return nil, nil, err
-	}
-
-	info, err := lease.Wait(ctx, spec.FileItem)
-	if err != nil {
-		_ = lease.Abort(ctx, nil)
-		return nil, nil, err
-	}
-
-	return info, lease, nil
+	return spec, nil
 }
 
 func (imp *Importer) Import(ctx context.Context, fpath string, opts Options) (*types.ManagedObjectReference, error) {
+	ref, err := imp.importDirect(ctx, fpath, opts)
+	if err == nil || !isDirectUploadError(err) {
+		return ref, err
+	}
+
+	imp.logf("Could not reach the lease device URL (%s). Retrying the import through vCenter.\n", err)
+
+	return imp.importViaVCenter(ctx, fpath, opts)
+}
+
+func (imp *Importer) importDirect(ctx context.Context, fpath string, opts Options) (*types.ManagedObjectReference, error) {
 	info, lease, err := imp.ImportVApp(ctx, fpath, opts)
 	if err != nil {
 		return nil, err
@@ -165,8 +185,8 @@ func (imp *Importer) Import(ctx context.Context, fpath string, opts Options) (*t
 	u := lease.StartUpdater(ctx, info)
 	defer u.Done()
 
-	for _, i := range info.Items {
-		if err := imp.Upload(ctx, lease, i); err != nil {
+	for n, i := range info.Items {
+		if err := imp.upload(ctx, lease, i, n == 0); err != nil {
 			_ = lease.Abort(ctx, &types.LocalizedMethodFault{
 				Fault: &types.FileFault{
 					File: i.Path,
@@ -285,6 +305,13 @@ func ValidateChecksum(ctx context.Context, lease *nfc.Lease, sum *library.Checks
 }
 
 func (imp *Importer) Upload(ctx context.Context, lease *nfc.Lease, item nfc.FileItem) error {
+	return imp.upload(ctx, lease, item, false)
+}
+
+// upload marks a first-item transfer that moved no bytes as a
+// directUploadError. Counting archive reads is what separates never having
+// connected from a server that already accepted data against this lease.
+func (imp *Importer) upload(ctx context.Context, lease *nfc.Lease, item nfc.FileItem, first bool) error {
 	file := item.Path
 
 	f, size, err := imp.Archive.Open(file)
@@ -292,6 +319,8 @@ func (imp *Importer) Upload(ctx context.Context, lease *nfc.Lease, item nfc.File
 		return err
 	}
 	defer f.Close()
+
+	counter := &countingReader{r: f}
 
 	logger := progress.NewProgressLogger(imp.Log, fmt.Sprintf("Uploading %s... ", path.Base(file)))
 	defer logger.Wait()
@@ -301,29 +330,40 @@ func (imp *Importer) Upload(ctx context.Context, lease *nfc.Lease, item nfc.File
 		Progress:      logger,
 	}
 
-	err = lease.Upload(ctx, item, f, opts)
+	if err := lease.Upload(ctx, item, counter, opts); err != nil {
+		if first && counter.n == 0 && counter.err == nil {
+			return &directUploadError{err: err}
+		}
+		return err
+	}
+
+	return imp.verifyManifest(ctx, lease, item)
+}
+
+// verifyManifest is a no-op unless VerifyManifest is set. Both transfer paths
+// must call it: the server computes the checksum either way.
+func (imp *Importer) verifyManifest(ctx context.Context, lease *nfc.Lease, item nfc.FileItem) error {
+	if !imp.VerifyManifest {
+		return nil
+	}
+
+	leaseInfo, err := lease.Wait(ctx, nil)
 	if err != nil {
 		return err
 	}
 
-	if imp.VerifyManifest {
-		mapImportKeyToKey := func(urls []types.HttpNfcLeaseDeviceUrl, importKey string) string {
-			for _, url := range urls {
-				if url.ImportKey == importKey {
-					return url.Key
-				}
-			}
-			return ""
-		}
-		leaseInfo, err := lease.Wait(ctx, nil)
-		if err != nil {
-			return err
-		}
-		sum, ok := imp.Manifest[file]
-		if !ok {
-			return fmt.Errorf("missing checksum for %v in manifest file", file)
-		}
-		return ValidateChecksum(ctx, lease, sum, file, mapImportKeyToKey(leaseInfo.DeviceUrl, item.DeviceId))
+	sum, ok := imp.Manifest[item.Path]
+	if !ok {
+		return fmt.Errorf("missing checksum for %v in manifest file", item.Path)
 	}
-	return nil
+
+	var key string
+	for _, url := range leaseInfo.DeviceUrl {
+		if url.ImportKey == item.DeviceId {
+			key = url.Key
+			break
+		}
+	}
+
+	return ValidateChecksum(ctx, lease, sum, item.Path, key)
 }

@@ -6,6 +6,7 @@ package simulator
 
 import (
 	"crypto/sha1"
+	"crypto/tls"
 	"encoding/hex"
 	"fmt"
 	"hash"
@@ -14,6 +15,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"path"
 	"strings"
 	"sync"
 
@@ -32,9 +34,19 @@ type HttpNfcLease struct {
 	mo.HttpNfcLease
 	files    map[string]string
 	metadata map[string]metadata
+
+	// destroyOnAbort rolls the entity back when the lease is aborted, as
+	// vCenter does for an import. Export leases leave their entity alone.
+	destroyOnAbort bool
 }
 
 var (
+	// vcsim's own certificate is self-signed and the pull source is a test
+	// server, so certificate checks here would only ever reject valid fixtures.
+	nfcPullClient = &http.Client{Transport: &http.Transport{
+		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
+	}}
+
 	nfcLease  sync.Map // HTTP access to NFC leases are token based and do not require Session auth
 	nfcPrefix = "/nfc/"
 )
@@ -163,6 +175,12 @@ func (l *HttpNfcLease) HttpNfcLeaseComplete(ctx *Context, req *types.HttpNfcLeas
 }
 
 func (l *HttpNfcLease) HttpNfcLeaseAbort(ctx *Context, req *types.HttpNfcLeaseAbort) soap.HasFault {
+	if l.destroyOnAbort && l.Info != nil {
+		if vm, ok := ctx.Map.Get(l.Info.Entity).(*VirtualMachine); ok {
+			ctx.Map.Get(vm.DestroyTask(ctx, &types.Destroy_Task{This: vm.Self}).(*methods.Destroy_TaskBody).Res.Returnval).(*Task).Wait()
+		}
+	}
+
 	ctx.Session.Remove(ctx, req.This)
 	nfcLease.Delete(req.This)
 
@@ -200,6 +218,74 @@ func (l *HttpNfcLease) HttpNfcLeaseGetManifest(ctx *Context, req *types.HttpNfcL
 	return &methods.HttpNfcLeaseGetManifestBody{
 		Res: &types.HttpNfcLeaseGetManifestResponse{
 			Returnval: entries,
+		},
+	}
+}
+
+func (l *HttpNfcLease) targetFile(importKey string) (string, bool) {
+	for _, devURL := range l.Info.DeviceUrl {
+		if devURL.ImportKey == importKey {
+			name, ok := l.files[devURL.TargetId]
+			return name, ok
+		}
+	}
+	return "", false
+}
+
+func (l *HttpNfcLease) pull(ctx *Context, src types.HttpNfcLeaseSourceFile) types.BaseMethodFault {
+	name, ok := l.targetFile(src.TargetDeviceId)
+	if !ok {
+		return &types.InvalidArgument{InvalidProperty: "targetDeviceId"}
+	}
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, src.Url, nil)
+	if err != nil {
+		return &types.InvalidArgument{InvalidProperty: "url"}
+	}
+	for _, h := range src.HttpHeaders {
+		req.Header.Set(h.Key, h.Value)
+	}
+
+	res, err := nfcPullClient.Do(req)
+	if err != nil {
+		return &types.FileFault{File: src.Url}
+	}
+	defer res.Body.Close()
+
+	if res.StatusCode < 200 || res.StatusCode > 299 {
+		return &types.FileFault{File: src.Url}
+	}
+
+	f, err := os.Create(name)
+	if err != nil {
+		return &types.FileFault{File: name}
+	}
+	defer f.Close()
+
+	sum := sha1.New()
+	n, err := io.Copy(io.MultiWriter(f, sum), res.Body)
+	if err != nil {
+		return &types.FileFault{File: name}
+	}
+
+	l.metadata[path.Base(name)] = metadata{sha1: sum.Sum(nil), size: n}
+
+	return nil
+}
+
+func (l *HttpNfcLease) HttpNfcLeasePullFromUrlsTask(ctx *Context, req *types.HttpNfcLeasePullFromUrls_Task) soap.HasFault {
+	task := CreateTask(l, "HttpNfcLeasePullFromUrls", func(*Task) (types.AnyType, types.BaseMethodFault) {
+		for _, src := range req.Files {
+			if fault := l.pull(ctx, src); fault != nil {
+				return nil, fault
+			}
+		}
+		return nil, nil
+	})
+
+	return &methods.HttpNfcLeasePullFromUrls_TaskBody{
+		Res: &types.HttpNfcLeasePullFromUrls_TaskResponse{
+			Returnval: task.Run(ctx),
 		},
 	}
 }

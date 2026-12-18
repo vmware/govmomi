@@ -216,6 +216,7 @@ func (p *ResourcePool) ImportVApp(ctx *Context, req *types.ImportVApp) soap.HasF
 	}
 
 	lease := newHttpNfcLease(ctx)
+	lease.destroyOnAbort = true
 	ref := lease.Reference()
 
 	CreateTask(p, "ImportVAppLRO", func(*Task) (types.AnyType, types.BaseMethodFault) {

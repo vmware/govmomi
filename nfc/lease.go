@@ -246,3 +246,23 @@ func (l *Lease) DownloadFile(ctx context.Context, file string, item FileItem, op
 
 	return l.c.DownloadFile(ctx, file, item.URL, &opts)
 }
+
+// PullFromUrls has the server fetch each source file itself, rather than the
+// client pushing to the lease device URLs. Use it when those URLs name a host
+// the client cannot reach, having first staged the files where the host can.
+//
+// Blocks until the transfer finishes. Requires the VApp.PullFromUrls privilege.
+func (l *Lease) PullFromUrls(ctx context.Context, files []types.HttpNfcLeaseSourceFile) error {
+	req := types.HttpNfcLeasePullFromUrls_Task{
+		This:  l.Reference(),
+		Files: files,
+	}
+
+	res, err := methods.HttpNfcLeasePullFromUrls_Task(ctx, l.c, &req)
+	if err != nil {
+		return err
+	}
+
+	_, err = task.WaitEx(ctx, res.Returnval, property.DefaultCollector(l.c), nil)
+	return err
+}
