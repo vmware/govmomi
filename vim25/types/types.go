@@ -89364,6 +89364,10 @@ type VirtualMachineConfigInfo struct {
 	SwapPlacement string `xml:"swapPlacement,omitempty" json:"swapPlacement,omitempty"`
 	// Configuration options for the boot behavior of the virtual machine.
 	BootOptions *VirtualMachineBootOptions `xml:"bootOptions,omitempty" json:"bootOptions,omitempty"`
+	// Configuration for direct booting a Linux VM.
+	//
+	// Unset if directBoot is disabled.
+	DirectBootInfo *VirtualMachineDirectBootInfo `xml:"directBootInfo,omitempty" json:"directBootInfo,omitempty" vim:"9.1.0.0"`
 	// Fault Tolerance settings for this virtual machine.
 	FtInfo BaseFaultToleranceConfigInfo `xml:"ftInfo,omitempty,typeattr" json:"ftInfo,omitempty"`
 	// vSphere Replication settings for this virtual machine.
@@ -90084,6 +90088,12 @@ type VirtualMachineConfigSpec struct {
 	//
 	// Reconfigure privilege: VirtualMachine.Config.Settings
 	BootOptions *VirtualMachineBootOptions `xml:"bootOptions,omitempty" json:"bootOptions,omitempty"`
+	// Configuration for direct booting a Linux VM.
+	//
+	// Leaving this field unset during VM creation will leave directBoot
+	// disabled and leaving it unset during reconfigure will preserve the existing
+	// directBoot configuration.
+	DirectBootInfo *VirtualMachineDirectBootInfo `xml:"directBootInfo,omitempty" json:"directBootInfo,omitempty" vim:"9.1.0.0"`
 	// Configuration of vApp meta-data for a virtual machine
 	VAppConfig BaseVmConfigSpec `xml:"vAppConfig,omitempty,typeattr" json:"vAppConfig,omitempty"`
 	// Fault Tolerance settings for this virtual machine.
