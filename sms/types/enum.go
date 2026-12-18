@@ -593,6 +593,8 @@ const (
 	VasaProviderStatusOffline = VasaProviderStatus("offline")
 	// VASA Provider is connected, but sync operation failed.
 	VasaProviderStatusSyncError = VasaProviderStatus("syncError")
+	//
+	//
 	// Deprecated as of SMS API 4.0, this status is deprecated.
 	//
 	// VASA Provider is unreachable.

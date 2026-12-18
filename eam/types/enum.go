@@ -429,10 +429,10 @@ const (
 	// An obsoleted spec is currently in application for this solution.
 	//
 	// This state should take precedence over:
-	//   - `WORKING`
-	//   - `ISSUE`
-	//   - `IN_HOOK`
-	//   - `BLOCKED`
+	//     - `WORKING`
+	//     - `ISSUE`
+	//     - `IN_HOOK`
+	//     - `BLOCKED`
 	SolutionsNonComplianceReasonOBSOLETE_SPEC = SolutionsNonComplianceReason("OBSOLETE_SPEC")
 	// Application for this solution has never been requested with
 	// `Solutions.Apply`.
