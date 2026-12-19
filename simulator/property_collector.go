@@ -494,6 +494,12 @@ func (rr *retrieveResult) selectSet(ctx *Context, obj types.ManagedObjectReferen
 		var children []types.ManagedObjectReference
 		ctx.WithLock(obj, func() {
 			if rval, ok := getObject(ctx, obj); ok {
+				// A property name can exist on unrelated types, for example
+				// ComputeResource.resourcePool and VirtualMachine.resourcePool.
+				// Only follow the path if the object is of the spec's type.
+				if !isTraversalType(rval.Type(), ts.Type) {
+					return
+				}
 				f, _ := fieldValue(rval, ts.Path)
 				children = append(children, fieldRefs(f)...)
 			}
@@ -511,6 +517,16 @@ func (rr *retrieveResult) selectSet(ctx *Context, obj types.ManagedObjectReferen
 	}
 
 	return nil
+}
+
+// isTraversalType returns true if rtype is the managed object type named by
+// kind, or embeds it as a base type (ManagedEntity for a VirtualMachine).
+func isTraversalType(rtype reflect.Type, kind string) bool {
+	if rtype.Name() == kind {
+		return true
+	}
+	field, ok := rtype.FieldByName(kind)
+	return ok && field.Anonymous
 }
 
 func collect(ctx *Context, r *types.RetrievePropertiesEx) (*types.RetrieveResult, types.BaseMethodFault) {
