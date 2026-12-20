@@ -7705,14 +7705,25 @@ Options:
 ```
 Usage: govc vm.rdm.attach [OPTIONS]
 
-Attach DEVICE to VM with RDM.
+Attach DEVICE or existing RDM mapping VMDK to VM with RDM.
+
+Specify either -device to create a new physical-mode RDM mapping for a raw LUN,
+or -vmdk to attach an existing RDM mapping VMDK file (without recreating it).
 
 Examples:
   govc vm.rdm.attach -vm VM -device /vmfs/devices/disks/naa.000000000000000000000000000000000
+  govc vm.rdm.attach -vm VM -ds DS -vmdk path/to/mapping.vmdk
+  govc vm.rdm.attach -vm VM -vmdk "[DS] path/to/shared-rdm.vmdk" -sharing sharingMultiWriter
 
 Options:
+  -compatibility=        Compatibility mode for -vmdk (virtualMode|physicalMode; leave unset for existing RDM)
+  -controller=           SCSI controller name
   -device=               Device Name
+  -ds=                   Datastore [GOVC_DATASTORE]
+  -mode=                 Disk mode for virtualMode -vmdk (persistent|nonpersistent|undoable|independent_persistent|independent_nonpersistent|append)
+  -sharing=              Sharing (sharingNone|sharingMultiWriter)
   -vm=                   Virtual machine [GOVC_VM]
+  -vmdk=                 Existing RDM mapping VMDK path
 ```
 
 ## vm.rdm.ls
