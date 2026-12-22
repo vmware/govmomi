@@ -491,14 +491,14 @@ type AgentConfigInfo struct {
 	//
 	// If set, the Vib, specified by vibUrl, will
 	// be installed either
-	//   - if there is installed Vib on the host which name and version match
-	//     the regular expressions in the corresponding rule
-	//   - or there isn't any installed Vib on the host with name which
-	//     matches the Vib name regular expression in the corresponding rule. Vib
-	//     matching rules are usually used for controlling VIB upgrades, in which
-	//     case the name regular expression matches any previous versions of the
-	//     agency Vib and version regular expression determines whether the
-	//     existing Vib should be upgraded.
+	//     - if there is installed Vib on the host which name and version match
+	//       the regular expressions in the corresponding rule
+	//     - or there isn't any installed Vib on the host with name which
+	//       matches the Vib name regular expression in the corresponding rule. Vib
+	//       matching rules are usually used for controlling VIB upgrades, in which
+	//       case the name regular expression matches any previous versions of the
+	//       agency Vib and version regular expression determines whether the
+	//       existing Vib should be upgraded.
 	//
 	// For every Vib in the Vib package, only one Vib matching rule can be
 	// defined. If specified more than one, it is not determined which one
@@ -3161,19 +3161,18 @@ type SolutionsApplySpec struct {
 	//
 	// the `*solutions*` member limits which parts of this desired state to
 	// be applied
-	//
-	//	  If the `*solutions*` member is omitted.
-	//	- Any solution described in this structure will be applied on the
-	//	  target entity
-	//	- Any solution already existing on the target entity, but missing
-	//	  from this structure, will be deleted from the target entity
+	//       If the `*solutions*` member is omitted.
+	//     - Any solution described in this structure will be applied on the
+	//       target entity
+	//     - Any solution already existing on the target entity, but missing
+	//       from this structure, will be deleted from the target entity
 	DesiredState []SolutionsSolutionConfig `xml:"desiredState,omitempty" json:"desiredState,omitempty"`
 	// If provided, limits the parts of the `*desiredState*` structure to
 	// be applied on the target entity.
-	//   - solutions that are also present in the `*desiredState*`
-	//     structure will be applied on the target entity.
-	//   - solutions that are missing from the `*desiredState*` structure
-	//     will be deleted from the target entity.
+	//     - solutions that are also present in the `*desiredState*`
+	//       structure will be applied on the target entity.
+	//     - solutions that are missing from the `*desiredState*` structure
+	//       will be deleted from the target entity.
 	Solutions []string `xml:"solutions,omitempty" json:"solutions,omitempty"`
 	// Specifies exact hosts to apply the desired state to, instead of every
 	// host in the cluster.
@@ -3718,13 +3717,16 @@ func init() {
 // Specification necessary to transition a solution from an existing legacy
 // agency.
 //
+// Supported only for solutions with
+// `SolutionsHostBoundSolutionConfig`.
+//
 // This structure may be used only with operations rendered under `/eam`.
 type SolutionsTransitionSpec struct {
 	types.DynamicData
 
 	// Solution to transition from an old legacy agency.
 	Solution string `xml:"solution" json:"solution"`
-	// Old legacy agency ID to transition from.
+	// Old legacy host bound agency ID to transition from.
 	AgencyId string `xml:"agencyId" json:"agencyId"`
 }
 

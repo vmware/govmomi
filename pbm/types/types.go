@@ -652,22 +652,22 @@ type PbmCapabilityProfile struct {
 	// The <code>profileCategory</code>
 	// is a string value that corresponds to one of the
 	// `PbmProfileCategoryEnum_enum` values.
-	//   - REQUIREMENT profile - Defines the storage constraints applied
-	//     to virtual machine placement. Requirements are defined by
-	//     the user and can be associated with virtual machines and virtual
-	//     disks. During provisioning, you can use a requirements profile
-	//     for compliance and placement checking to support
-	//     selection and configuration of resources.
-	//   - RESOURCE profile - Specifies system-defined storage capabilities.
-	//     You cannot modify a resource profile. You cannot associate a resource
-	//     profile with vSphere entities, use it during provisioning, or target
-	//     entities for resource selection or configuration.
-	//     This type of profile gives the user visibility into the capabilities
-	//     supported by the storage provider.
-	//   - DATA\_SERVICE\_POLICY - Indicates a data service policy that can
-	//     be embedded into another storage policy. Policies of this type can't
-	//     be assigned to Virtual Machines or Virtual Disks. This policy cannot
-	//     be used for compliance checking.
+	//     - REQUIREMENT profile - Defines the storage constraints applied
+	//       to virtual machine placement. Requirements are defined by
+	//       the user and can be associated with virtual machines and virtual
+	//       disks. During provisioning, you can use a requirements profile
+	//       for compliance and placement checking to support
+	//       selection and configuration of resources.
+	//     - RESOURCE profile - Specifies system-defined storage capabilities.
+	//       You cannot modify a resource profile. You cannot associate a resource
+	//       profile with vSphere entities, use it during provisioning, or target
+	//       entities for resource selection or configuration.
+	//       This type of profile gives the user visibility into the capabilities
+	//       supported by the storage provider.
+	//     - DATA\_SERVICE\_POLICY - Indicates a data service policy that can
+	//       be embedded into another storage policy. Policies of this type can't
+	//       be assigned to Virtual Machines or Virtual Disks. This policy cannot
+	//       be used for compliance checking.
 	ProfileCategory string `xml:"profileCategory" json:"profileCategory"`
 	// Type of the target resource to which the capability information applies.
 	//
@@ -862,9 +862,9 @@ type PbmCapabilityPropertyInstance struct {
 	//
 	// You must specify the value.
 	// A property value is one value or a collection of values.
-	//   - A single property value is expressed as a scalar value.
-	//   - A collection of values is expressed as a `PbmCapabilityDiscreteSet`
-	//     or a `PbmCapabilityRange` of values.
+	//     - A single property value is expressed as a scalar value.
+	//     - A collection of values is expressed as a `PbmCapabilityDiscreteSet`
+	//       or a `PbmCapabilityRange` of values.
 	//
 	// The datatype of each value must be one of the
 	// `PbmBuiltinType_enum` datatypes.
@@ -897,23 +897,23 @@ type PbmCapabilityPropertyMetadata struct {
 	// (`PbmCapabilityPropertyInstance*.*PbmCapabilityPropertyInstance.id`).
 	Id string `xml:"id" json:"id"`
 	// Property name and description.
-	//   - The <code>summary.label</code> property
-	//     (`PbmExtendedElementDescription.label`)
-	//     contains property 'name' in server locale.
-	//   - The <code>summary.summary</code> property
-	//     (`PbmExtendedElementDescription.summary`)
-	//     contains property 'description' in server locale.
-	//   - The <code>summary.messageCatalogKeyPrefix</code> property
-	//     (`PbmExtendedElementDescription.messageCatalogKeyPrefix`)
-	//     contains unique prefix for this property within given message catalog.
-	//     Prefix format: &lt;capability\_unique\_identifier&gt;.&lt;property\_id&gt;
-	//     capability\_unique\_identifier -- string representation of
-	//     `PbmCapabilityMetadataUniqueId` which globally identifies given
-	//     capability metadata definition uniquely.
-	//     property\_id -- 'id' of this property `PbmCapabilityPropertyMetadata.id`
-	//     Eg www.emc.com.storage.Recovery.Recovery\_site
-	//     www.emc.com.storage.Recovery.RPO
-	//     www.emc.com.storage.Recovery.RTO
+	//     - The <code>summary.label</code> property
+	//       (`PbmExtendedElementDescription.label`)
+	//       contains property 'name' in server locale.
+	//     - The <code>summary.summary</code> property
+	//       (`PbmExtendedElementDescription.summary`)
+	//       contains property 'description' in server locale.
+	//     - The <code>summary.messageCatalogKeyPrefix</code> property
+	//       (`PbmExtendedElementDescription.messageCatalogKeyPrefix`)
+	//       contains unique prefix for this property within given message catalog.
+	//       Prefix format: &lt;capability\_unique\_identifier&gt;.&lt;property\_id&gt;
+	//       capability\_unique\_identifier -- string representation of
+	//       `PbmCapabilityMetadataUniqueId` which globally identifies given
+	//       capability metadata definition uniquely.
+	//       property\_id -- 'id' of this property `PbmCapabilityPropertyMetadata.id`
+	//       Eg www.emc.com.storage.Recovery.Recovery\_site
+	//       www.emc.com.storage.Recovery.RPO
+	//       www.emc.com.storage.Recovery.RTO
 	Summary PbmExtendedElementDescription `xml:"summary" json:"summary"`
 	// Indicates whether incorporating given capability is mandatory during creation of
 	// profile.
@@ -924,11 +924,11 @@ type PbmCapabilityPropertyMetadata struct {
 	// (`PbmCapabilityPropertyInstance*.*PbmCapabilityPropertyInstance.value`)
 	// is specified as a builtin datatype and may also specify the interpretation of a
 	// collection of values of that datatype.
-	//   - `PbmCapabilityPropertyMetadata.type*.*PbmCapabilityTypeInfo.typeName`
-	//     specifies the `PbmBuiltinType_enum`.
-	//   - `PbmCapabilityPropertyMetadata.type*.*PbmCapabilityGenericTypeInfo.genericTypeName`
-	//     indicates how a collection of values of the specified datatype will be interpreted
-	//     (`PbmBuiltinGenericType_enum`).
+	//     - `PbmCapabilityPropertyMetadata.type*.*PbmCapabilityTypeInfo.typeName`
+	//       specifies the `PbmBuiltinType_enum`.
+	//     - `PbmCapabilityPropertyMetadata.type*.*PbmCapabilityGenericTypeInfo.genericTypeName`
+	//       indicates how a collection of values of the specified datatype will be interpreted
+	//       (`PbmBuiltinGenericType_enum`).
 	Type BasePbmCapabilityTypeInfo `xml:"type,omitempty,typeattr" json:"type,omitempty"`
 	// Default value, if any, that the property will assume when not
 	// constrained by requirements.
@@ -959,14 +959,14 @@ type PbmCapabilityPropertyMetadata struct {
 	// different types across capability profiles. This value, if specified,
 	// specifies the expected kind of constraint used in requirement profiles.
 	// Considerations for using this information:
-	//   - This is only a hint; any properly formed constraint
-	//     (see `PbmCapabilityPropertyInstance.value`)
-	//     is still valid for a requirement profile.
-	//   - If VMW\_SET is hinted, then a single value matching the property metadata type is
-	//     also an expected form of constraint, as the latter is an allowed convenience
-	//     for expressing a single-member set.
-	//   - If this hint is not specified, then the authoring system may default to a form of
-	//     constraint determined by its own criteria.
+	//     - This is only a hint; any properly formed constraint
+	//       (see `PbmCapabilityPropertyInstance.value`)
+	//       is still valid for a requirement profile.
+	//     - If VMW\_SET is hinted, then a single value matching the property metadata type is
+	//       also an expected form of constraint, as the latter is an allowed convenience
+	//       for expressing a single-member set.
+	//     - If this hint is not specified, then the authoring system may default to a form of
+	//       constraint determined by its own criteria.
 	RequirementsTypeHint string `xml:"requirementsTypeHint,omitempty" json:"requirementsTypeHint,omitempty"`
 }
 
@@ -1044,16 +1044,16 @@ type PbmCapabilitySchemaVendorInfo struct {
 	VendorUuid string `xml:"vendorUuid" json:"vendorUuid"`
 	// Captures name and description information about the vendor/owner of
 	// the schema.
-	//   - The <code>summary.label</code> property
-	//     (`PbmExtendedElementDescription.label`)
-	//     contains vendor name information in server locale.
-	//   - The <code>summary.summary</code> property
-	//     (`PbmExtendedElementDescription.summary`)
-	//     contains vendor description string in server locale.
-	//   - The <code>summary.messageCatalogKeyPrefix</code> property
-	//     (`PbmExtendedElementDescription.messageCatalogKeyPrefix`)
-	//     contains unique prefix for the vendor information within given message
-	//     catalog.
+	//     - The <code>summary.label</code> property
+	//       (`PbmExtendedElementDescription.label`)
+	//       contains vendor name information in server locale.
+	//     - The <code>summary.summary</code> property
+	//       (`PbmExtendedElementDescription.summary`)
+	//       contains vendor description string in server locale.
+	//     - The <code>summary.messageCatalogKeyPrefix</code> property
+	//       (`PbmExtendedElementDescription.messageCatalogKeyPrefix`)
+	//       contains unique prefix for the vendor information within given message
+	//       catalog.
 	Info PbmExtendedElementDescription `xml:"info" json:"info"`
 }
 
@@ -1269,16 +1269,16 @@ type PbmCheckComplianceRequestType struct {
 	// A maximum of 1000 virtual machines and/or virtual disks can be specified
 	// in a call. The results of calling the checkCompliance API with
 	// more than a 1000 entities is undefined.
-	//   - If the list of entities also contains datastores, the Server
-	//     will ignore the datastores.
-	//   - If the list contains valid and invalid entities, the Server ignores
-	//     the invalid entities and returns results for the valid entities.
-	//     Invalid entities are entities that are not in the vCenter inventory.
-	//   - If the list contains only datastores, the method throws
-	//     an <code>InvalidArgument</code> fault.
-	//   - If the list contains virtual machines and disks and the entities
-	//     are invalid or have been deleted by the time of the request, the method
-	//     throws an <code>InvalidArgument</code> fault.
+	//     - If the list of entities also contains datastores, the Server
+	//       will ignore the datastores.
+	//     - If the list contains valid and invalid entities, the Server ignores
+	//       the invalid entities and returns results for the valid entities.
+	//       Invalid entities are entities that are not in the vCenter inventory.
+	//     - If the list contains only datastores, the method throws
+	//       an <code>InvalidArgument</code> fault.
+	//     - If the list contains virtual machines and disks and the entities
+	//       are invalid or have been deleted by the time of the request, the method
+	//       throws an <code>InvalidArgument</code> fault.
 	//
 	// If an entity does not have an associated storage profile, the entity
 	// is removed from the list.
@@ -1905,13 +1905,13 @@ type PbmFetchComplianceResultRequestType struct {
 	// A maximum of 1000 virtual machines and/or virtual disks can be specified
 	// in a call. The results of calling the fetchComplianceResult API with
 	// more than a 1000 entities is undefined.
-	//   - If the list of entities also contains datastores, the Server
-	//     will ignore the datastores.
-	//   - If the list contains valid and invalid entities, the Server ignores
-	//     the invalid entities and returns results for the valid entities.
-	//     Invalid entities are entities that are not in the vCenter inventory.
-	//   - If the list contains only datastores, the method throws
-	//     an <code>InvalidArgument</code> fault.
+	//     - If the list of entities also contains datastores, the Server
+	//       will ignore the datastores.
+	//     - If the list contains valid and invalid entities, the Server ignores
+	//       the invalid entities and returns results for the valid entities.
+	//       Invalid entities are entities that are not in the vCenter inventory.
+	//     - If the list contains only datastores, the method throws
+	//       an <code>InvalidArgument</code> fault.
 	Entities []PbmServerObjectRef `xml:"entities" json:"entities"`
 	// Not used. if specified, the Server ignores the value.
 	// The Server uses the profiles associated with the specified entities.
@@ -3000,16 +3000,16 @@ type PbmRollupComplianceResult struct {
 	//
 	// The overall compliance status is determined by the following rules, applied in the order
 	// listed:
-	//   - If all the entities are <code>compliant</code>, the overall status is
-	//     <code>compliant</code>.
-	//   - Else if any entity's status is <code>outOfDate</code>, the overall status is
-	//     <code>outOfDate</code>.
-	//   - Else if any entity's status is <code>nonCompliant</code>, the overall status is
-	//     <code>nonCompliant</code>.
-	//   - Else if any entity's status is <code>unknown</code>, the overall status is
-	//     <code>unknown</code>.
-	//   - Else if any entity's status is <code>notApplicable</code>, the overall status is
-	//     <code>notApplicable</code>.
+	//     - If all the entities are <code>compliant</code>, the overall status is
+	//       <code>compliant</code>.
+	//     - Else if any entity's status is <code>outOfDate</code>, the overall status is
+	//       <code>outOfDate</code>.
+	//     - Else if any entity's status is <code>nonCompliant</code>, the overall status is
+	//       <code>nonCompliant</code>.
+	//     - Else if any entity's status is <code>unknown</code>, the overall status is
+	//       <code>unknown</code>.
+	//     - Else if any entity's status is <code>notApplicable</code>, the overall status is
+	//       <code>notApplicable</code>.
 	OverallComplianceStatus string `xml:"overallComplianceStatus" json:"overallComplianceStatus"`
 	// Overall compliance task status of the virtual machine and its virtual
 	// disks.
@@ -3063,6 +3063,7 @@ type PbmServerObjectRef struct {
 	//
 	// The value of <code>key</code> depends
 	// on the <code>objectType</code>.
+	//
 	//
 	// <table border="1" cellpadding="5">
 	// <tr><td>`*PbmObjectType**</td><td>*`key value**</td></tr>
