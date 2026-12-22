@@ -107,19 +107,19 @@ type AboutInfo struct {
 	// Operating system type and architecture.
 	//
 	// Examples of values are:
-	//   - "win32-x86" - For x86-based Windows systems.
-	//   - "linux-x86" - For x86-based Linux systems.
-	//   - "vmnix-x86" - For the x86 ESX Server microkernel.
-	//   - "vmnix-arm64" - For the arm64 ESX Server microkernel.
+	//     - "win32-x86" - For x86-based Windows systems.
+	//     - "linux-x86" - For x86-based Linux systems.
+	//     - "vmnix-x86" - For the x86 ESX Server microkernel.
+	//     - "vmnix-arm64" - For the arm64 ESX Server microkernel.
 	OsType string `xml:"osType" json:"osType"`
 	// The product ID is a unique identifier for a product line.
 	//
 	// Examples of values are:
-	//   - "gsx" - For the VMware Server product.
-	//   - "esx" - For the ESX product.
-	//   - "embeddedEsx" - For the ESXi product.
-	//   - "esxio" - For the ESXio product.
-	//   - "vpx" - For the VirtualCenter product.
+	//     - "gsx" - For the VMware Server product.
+	//     - "esx" - For the ESX product.
+	//     - "embeddedEsx" - For the ESXi product.
+	//     - "esxio" - For the ESXio product.
+	//     - "vpx" - For the VirtualCenter product.
 	ProductLineId string `xml:"productLineId" json:"productLineId"`
 	// Indicates whether or not the service instance represents a
 	// standalone host.
@@ -130,8 +130,8 @@ type AboutInfo struct {
 	// For example, VirtualCenter offers multi-host management.
 	//
 	// Examples of values are:
-	//   - "VirtualCenter" - For a VirtualCenter instance.
-	//   - "HostAgent" - For host agent on an ESX Server or VMware Server host.
+	//     - "VirtualCenter" - For a VirtualCenter instance.
+	//     - "HostAgent" - For host agent on an ESX Server or VMware Server host.
 	ApiType string `xml:"apiType" json:"apiType"`
 	// The newest long-term supported API version provided by the server.
 	//
@@ -1734,11 +1734,11 @@ type AndAlarmExpression struct {
 	AlarmExpression
 
 	// List of alarm expressions that define the overall status of the alarm.
-	//   - The state of the alarm expression is gray if all subexpressions are gray.
-	//     Otherwise, gray subexpressions are ignored.
-	//   - The state is red if all subexpressions are red.
-	//   - Otherwise, the state is yellow if all subexpressions are red or yellow.
-	//   - Otherwise, the state of the alarm expression is green.
+	//     - The state of the alarm expression is gray if all subexpressions are gray.
+	//       Otherwise, gray subexpressions are ignored.
+	//     - The state is red if all subexpressions are red.
+	//     - Otherwise, the state is yellow if all subexpressions are red or yellow.
+	//     - Otherwise, the state of the alarm expression is green.
 	Expression []BaseAlarmExpression `xml:"expression,typeattr" json:"expression"`
 }
 
@@ -8335,12 +8335,12 @@ type AutoStartPowerInfo struct {
 	// powered on at any time. Machines with a -1 value are typically powered on and
 	// off after all virtual machines with positive startOrder values. Failure to
 	// meet the following requirements results in an InvalidArgument exception:
-	//   - startOrder must be set to -1 if startAction is set to none
-	//   - startOrder must be -1 or positive integers. Values such as 0 or
-	//     \-2 are not valid.
-	//   - startOrder is relative to other virtual machines in the autostart
-	//     sequence. Hence specifying a startOrder of 4 when there are only 3
-	//     virtual machines in the Autostart sequence is not valid.
+	//     - startOrder must be set to -1 if startAction is set to none
+	//     - startOrder must be -1 or positive integers. Values such as 0 or
+	//       \-2 are not valid.
+	//     - startOrder is relative to other virtual machines in the autostart
+	//       sequence. Hence specifying a startOrder of 4 when there are only 3
+	//       virtual machines in the Autostart sequence is not valid.
 	//
 	// If a newly established or changed startOrder value for a virtual machine
 	// matches an existing startOrder value, the newly applied value takes
@@ -9450,7 +9450,7 @@ type CannotEnableVmcpForCluster struct {
 	// for enabling vSphere VMCP.
 	//
 	// It can be the following reason.
-	//   - APDTimeout disabled.
+	//     - APDTimeout disabled.
 	Reason string `xml:"reason,omitempty" json:"reason,omitempty"`
 }
 
@@ -10158,24 +10158,24 @@ type CheckComplianceRequestType struct {
 	//
 	// E represents if Entity is specified.
 	//
-	//	            P                        ^P
-	//	  ---------------------------------------------------
-	//	  | Check compliance      |  Profiles associated    |
-	//	 E|  of each entity       |   with the specified    |
-	//	  |  against each of the  |   entity will be used   |
-	//	  |  profiles specified.  |   for checking          |
-	//	  |                       |   compliance.           |
-	//	  |                       |                         |
-	//	  |                       |                         |
-	//	  ---------------------------------------------------
-	//	  | All entities          |   InvalidArgument       |
-	//	  |  associated with the  |   Exception is thrown.  |
-	//	  |  profile are checked. |                         |
-	//	^E|                       |                         |
-	//	  |                       |                         |
-	//	  |                       |                         |
-	//	  |                       |                         |
-	//	  ---------------------------------------------------
+	//                     P                        ^P
+	//           ---------------------------------------------------
+	//           | Check compliance      |  Profiles associated    |
+	//          E|  of each entity       |   with the specified    |
+	//           |  against each of the  |   entity will be used   |
+	//           |  profiles specified.  |   for checking          |
+	//           |                       |   compliance.           |
+	//           |                       |                         |
+	//           |                       |                         |
+	//           ---------------------------------------------------
+	//           | All entities          |   InvalidArgument       |
+	//           |  associated with the  |   Exception is thrown.  |
+	//           |  profile are checked. |                         |
+	//         ^E|                       |                         |
+	//           |                       |                         |
+	//           |                       |                         |
+	//           |                       |                         |
+	//           ---------------------------------------------------
 	//
 	// Refers instances of `Profile`.
 	Profile []ManagedObjectReference `xml:"profile,omitempty" json:"profile,omitempty"`
@@ -10275,10 +10275,10 @@ type CheckForUpdatesRequestType struct {
 	This ManagedObjectReference `xml:"_this" json:"-"`
 	// The data version currently known to the client. The value
 	// must be either
-	//   - the special initial version (an empty string)
-	//   - a data version returned from `PropertyCollector.CheckForUpdates` or `PropertyCollector.WaitForUpdates` by the same `PropertyCollector` on the same session.
-	//   - a non-truncated data version returned from `PropertyCollector.WaitForUpdatesEx` by the same `PropertyCollector` on the same
-	//     session.
+	//     - the special initial version (an empty string)
+	//     - a data version returned from `PropertyCollector.CheckForUpdates` or `PropertyCollector.WaitForUpdates` by the same `PropertyCollector` on the same session.
+	//     - a non-truncated data version returned from `PropertyCollector.WaitForUpdatesEx` by the same `PropertyCollector` on the same
+	//       session.
 	Version string `xml:"version,omitempty" json:"version,omitempty"`
 }
 
@@ -11448,11 +11448,11 @@ type ClusterComputeResourceSummary struct {
 	// bucket.
 	//
 	// The buckets are defined as follows:
-	//   - 0% - 20%
-	//   - 21% - 40%
-	//   - 41% - 60%
-	//   - 61% - 80%
-	//   - 81% - 100%
+	//     - 0% - 20%
+	//     - 21% - 40%
+	//     - 41% - 60%
+	//     - 61% - 80%
+	//     - 81% - 100%
 	NumVmsPerDrsScoreBucket []int32 `xml:"numVmsPerDrsScoreBucket,omitempty" json:"numVmsPerDrsScoreBucket,omitempty"`
 	// The current usage summary for a DRS cluster.
 	UsageSummary *ClusterUsageSummary `xml:"usageSummary,omitempty" json:"usageSummary,omitempty"`
@@ -12139,9 +12139,9 @@ type ClusterDasAdmissionControlPolicy struct {
 	// When you use persistent memory admission control, the following
 	// operations are prevented, if doing so would violate the
 	// `ClusterDasConfigInfo.admissionControlEnabled`.
-	//   - Creating a virtual machine with persistent memory.
-	//   - Adding a virtual persistent memory device to a virtual machine.
-	//   - Increasing the capacity of a virtual persistent memory device.
+	//     - Creating a virtual machine with persistent memory.
+	//     - Adding a virtual persistent memory device to a virtual machine.
+	//     - Increasing the capacity of a virtual persistent memory device.
 	PMemAdmissionControlEnabled *bool `xml:"pMemAdmissionControlEnabled" json:"pMemAdmissionControlEnabled,omitempty" vim:"7.0.2.0"`
 }
 
@@ -12260,47 +12260,47 @@ type ClusterDasConfigInfo struct {
 	// Virtual machine admission control policy for vSphere HA.
 	//
 	// The policies specify resource availability for failover support.
-	//   - Failover host admission policy
-	//     `ClusterFailoverHostAdmissionControlPolicy` -
-	//     specify one or more dedicated failover hosts.
-	//   - Failover level policy
-	//     `ClusterFailoverLevelAdmissionControlPolicy` -
-	//     the limit of host failures for which resources are reserved.
-	//     When you use the failover level policy,
-	//     HA partitions resources into slots. A slot represents the minimum
-	//     CPU and memory resources that are required to support
-	//     any powered on virtual machine in the cluster.
-	//     To retrieve information about partitioned resources, use the
-	//     `ClusterComputeResource.RetrieveDasAdvancedRuntimeInfo`
-	//     method.
-	//   - Resources admission policy
-	//     `ClusterFailoverResourcesAdmissionControlPolicy` -
-	//     CPU and memory resources reserved for failover support.
-	//     When you use the resources policy, you can reserve
-	//     a percentage of the aggregate cluster resource for failover.
+	//     - Failover host admission policy
+	//       `ClusterFailoverHostAdmissionControlPolicy` -
+	//       specify one or more dedicated failover hosts.
+	//     - Failover level policy
+	//       `ClusterFailoverLevelAdmissionControlPolicy` -
+	//       the limit of host failures for which resources are reserved.
+	//       When you use the failover level policy,
+	//       HA partitions resources into slots. A slot represents the minimum
+	//       CPU and memory resources that are required to support
+	//       any powered on virtual machine in the cluster.
+	//       To retrieve information about partitioned resources, use the
+	//       `ClusterComputeResource.RetrieveDasAdvancedRuntimeInfo`
+	//       method.
+	//     - Resources admission policy
+	//       `ClusterFailoverResourcesAdmissionControlPolicy` -
+	//       CPU and memory resources reserved for failover support.
+	//       When you use the resources policy, you can reserve
+	//       a percentage of the aggregate cluster resource for failover.
 	AdmissionControlPolicy BaseClusterDasAdmissionControlPolicy `xml:"admissionControlPolicy,omitempty,typeattr" json:"admissionControlPolicy,omitempty"`
 	// Flag that determines whether strict admission control is enabled.
 	//
 	// When you use admission control, the following operations are
 	// prevented, if doing so would violate the `ClusterDasConfigInfo.admissionControlPolicy`.
-	//   - Powering on a virtual machine in the cluster.
-	//   - Migrating a virtual machine into the cluster.
-	//   - Increasing the CPU or memory reservation of powered-on
-	//     virtual machines in the cluster.
+	//     - Powering on a virtual machine in the cluster.
+	//     - Migrating a virtual machine into the cluster.
+	//     - Increasing the CPU or memory reservation of powered-on
+	//       virtual machines in the cluster.
 	//
 	// With admission control disabled, there is no assurance that
 	// all virtual machines in the HA cluster can be restarted after
 	// a host failure. VMware recommends that you do not disable
 	// admission control, but you might need to do so temporarily,
 	// for the following reasons:
-	//   - If you need to violate the failover constraints when there
-	//     are not enough resources to support them (for example,
-	//     if you are placing hosts in standby mode to test them
-	//     for use with DPM).
-	//   - If an automated process needs to take actions that might
-	//     temporarily violate the failover constraints (for example,
-	//     as part of an upgrade directed by VMware Update Manager).
-	//   - If you need to perform testing or maintenance operations.
+	//     - If you need to violate the failover constraints when there
+	//       are not enough resources to support them (for example,
+	//       if you are placing hosts in standby mode to test them
+	//       for use with DPM).
+	//     - If an automated process needs to take actions that might
+	//       temporarily violate the failover constraints (for example,
+	//       as part of an upgrade directed by VMware Update Manager).
+	//     - If you need to perform testing or maintenance operations.
 	AdmissionControlEnabled *bool `xml:"admissionControlEnabled" json:"admissionControlEnabled,omitempty"`
 	// Cluster-wide defaults for virtual machine HA settings.
 	//
@@ -14209,14 +14209,14 @@ type ClusterRuleInfo struct {
 	// Flag to indicate whether compliance with this rule is mandatory or optional.
 	//
 	// The default value is false (optional).
-	//   - A mandatory rule will prevent a virtual machine from being powered on
-	//     or migrated to a host that does not satisfy the rule.
-	//   - An optional rule specifies a preference. DRS takes an optional rule
-	//     into consideration when it places a virtual machine in the cluster.
-	//     DRS will act on an optional rule as long as it does not impact
-	//     the ability of the host to satisfy current CPU or memory requirements
-	//     for virtual machines on the system. (As long as the operation does not
-	//     cause any host to be more than 100% utilized.)
+	//     - A mandatory rule will prevent a virtual machine from being powered on
+	//       or migrated to a host that does not satisfy the rule.
+	//     - An optional rule specifies a preference. DRS takes an optional rule
+	//       into consideration when it places a virtual machine in the cluster.
+	//       DRS will act on an optional rule as long as it does not impact
+	//       the ability of the host to satisfy current CPU or memory requirements
+	//       for virtual machines on the system. (As long as the operation does not
+	//       cause any host to be more than 100% utilized.)
 	Mandatory *bool `xml:"mandatory" json:"mandatory,omitempty"`
 	// Flag to indicate whether the rule is created by the user or the system.
 	UserCreated *bool `xml:"userCreated" json:"userCreated,omitempty"`
@@ -14438,19 +14438,19 @@ type ClusterVmComponentProtectionSettings struct {
 	// When an APD condition happens and the host begins timing out I/Os
 	// `AllPathsDown_Timeout`, VM Component
 	// Protection service will react based on the specific value of this property:
-	//   - `**disabled**`, no reaction, i.e., no
-	//     VM failover and no event reporting for the failures.
-	//   - `**warning**`, service will issue events,
-	//     alarms and/or config issues for component failures.
-	//   - `**restartConservative**`, service will
-	//     terminate the impacted VMs after a preconfigured time interval
-	//     (`ClusterVmComponentProtectionSettings.vmTerminateDelayForAPDSec`) if they are to be restarted.
-	//   - `**restartAggressive**`, service might
-	//     terminate the impacted VMs after a preconfigured time interval
-	//     (`ClusterVmComponentProtectionSettings.vmTerminateDelayForAPDSec`). In some cases, a VM is terminated
-	//     even if it may not able to be restarted or lose Fault Tolerance redundancy.
-	//   - `**clusterDefault**`, service will implement
-	//     cluster default.
+	//     - `**disabled**`, no reaction, i.e., no
+	//       VM failover and no event reporting for the failures.
+	//     - `**warning**`, service will issue events,
+	//       alarms and/or config issues for component failures.
+	//     - `**restartConservative**`, service will
+	//       terminate the impacted VMs after a preconfigured time interval
+	//       (`ClusterVmComponentProtectionSettings.vmTerminateDelayForAPDSec`) if they are to be restarted.
+	//     - `**restartAggressive**`, service might
+	//       terminate the impacted VMs after a preconfigured time interval
+	//       (`ClusterVmComponentProtectionSettings.vmTerminateDelayForAPDSec`). In some cases, a VM is terminated
+	//       even if it may not able to be restarted or lose Fault Tolerance redundancy.
+	//     - `**clusterDefault**`, service will implement
+	//       cluster default.
 	VmStorageProtectionForAPD string `xml:"vmStorageProtectionForAPD,omitempty" json:"vmStorageProtectionForAPD,omitempty"`
 	// This property indicates if APD timeout will be enabled for all the hosts
 	// in the cluster when vSphere HA is configured.
@@ -14674,9 +14674,9 @@ type ClusterVmToolsMonitoringSettings struct {
 	//
 	// Specify a string value corresponding to one of the
 	// following `ClusterDasConfigInfoVmMonitoringState_enum` values:
-	//   - <code>vmMonitoringDisabled</code> (the default value)
-	//   - <code>vmMonitoringOnly</code>
-	//   - <code>vmAndAppMonitoring</code>
+	//     - <code>vmMonitoringDisabled</code> (the default value)
+	//     - <code>vmMonitoringOnly</code>
+	//     - <code>vmAndAppMonitoring</code>
 	//
 	// The individual VMware Tools setting for virtual machine monitoring depends on
 	// the HA Virtual Machine Health Monitoring Service level that is
@@ -14684,12 +14684,12 @@ type ClusterVmToolsMonitoringSettings struct {
 	// (`ClusterDasConfigInfo*.*ClusterDasConfigInfo.vmMonitoring`).
 	// The following list indicates the supported VMware Tools <code>vmMonitoring</code> values
 	// according to the cluster configuration.
-	//   - If the cluster configuration specifies <code>vmMonitoringDisabled</code>,
-	//     the Service is disabled and the HA Service ignores the VMware Tools monitoring setting.
-	//   - If the cluster configuration specifies <code>vmMonitoringOnly</code>,
-	//     the Service supports <code>vmMonitoringOnly</code> or <code>vmMonitoringDisabled</code> only.
-	//   - If the cluster configuration specifies <code>vmAndAppMonitoring</code>,
-	//     you can use any of the `ClusterDasConfigInfoVmMonitoringState_enum` values.
+	//     - If the cluster configuration specifies <code>vmMonitoringDisabled</code>,
+	//       the Service is disabled and the HA Service ignores the VMware Tools monitoring setting.
+	//     - If the cluster configuration specifies <code>vmMonitoringOnly</code>,
+	//       the Service supports <code>vmMonitoringOnly</code> or <code>vmMonitoringDisabled</code> only.
+	//     - If the cluster configuration specifies <code>vmAndAppMonitoring</code>,
+	//       you can use any of the `ClusterDasConfigInfoVmMonitoringState_enum` values.
 	//
 	// The `ClusterVmToolsMonitoringSettings.clusterSettings` value has no
 	// effect on the constraint imposed by the HA Virtual Machine Health Monitoring Service
@@ -14988,11 +14988,11 @@ type ComputeResourceConfigInfo struct {
 	// property; the default is "vmDirectory". This setting will be honored
 	// for each virtual machine within the compute resource for which the
 	// following is true:
-	//   - The virtual machine is executing on a host that has the
-	//     `perVmSwapFiles` capability.
-	//   - The virtual machine configuration's
-	//     `swapPlacement` property is set
-	//     to "inherit".
+	//     - The virtual machine is executing on a host that has the
+	//       `perVmSwapFiles` capability.
+	//     - The virtual machine configuration's
+	//       `swapPlacement` property is set
+	//       to "inherit".
 	//
 	// See also `VirtualMachineConfigInfoSwapPlacementType_enum`.
 	VmSwapPlacement string `xml:"vmSwapPlacement" json:"vmSwapPlacement"`
@@ -16306,46 +16306,46 @@ type CreateContainerViewRequestType struct {
 	// Depending on the container type, the server will use the following
 	// properties of the container instance to obtain objects for the
 	// view's object list:
-	//   - `Folder` object - `Folder.childEntity`
-	//     property.
-	//     If recursive is false, the container list includes the reference
-	//     to the child entity in the folder instance.
-	//     If recursive is true, the server will follow the child
-	//     folder path(s) to collect additional childEntity references.
-	//   - `ResourcePool` object - `ResourcePool.vm`
-	//     and `ResourcePool.resourcePool` properties.
-	//     If recursive is false, the object list will contain references
-	//     to the virtual machines associated with this resource pool,
-	//     and references to virtual machines associated with the
-	//     immediate child resource pools. If recursive is true,
-	//     the server will follow all child resource pool paths
-	//     extending from the immediate children (and their children,
-	//     and so on) to collect additional references to virtual machines.
-	//   - `ComputeResource` object - `ComputeResource.host`
-	//     and `ComputeResource.resourcePool` properties.
-	//     If recursive is false, the object list will contain references
-	//     to the host systems associated with this compute resource,
-	//     references to virtual machines associated with the
-	//     host systems, and references to virtual machines associated
-	//     with the immediate child resource pools.
-	//     If recursive is true, the server will follow the child
-	//     resource pool paths (and their child resource pool paths,
-	//     and so on) to collect additional references to virtual machines.
-	//   - `Datacenter` object - `Datacenter.vmFolder`,
-	//     `Datacenter.hostFolder`,
-	//     `Datacenter.datastoreFolder`, and
-	//     `Datacenter.networkFolder` properties.
-	//     If recursive is set to false, the server uses the
-	//     immediate child folders for the virtual machines,
-	//     hosts, datastores, and networks associated with this
-	//     datacenter. If recursive is set to true, the server
-	//     will follow the folder paths to collect references
-	//     to additional objects.
-	//   - `HostSystem` object - `HostSystem.vm`
-	//     property.
-	//     The view object list contains references to the virtual machines
-	//     associated with this host system. The value of recursive does not
-	//     affect this behavior.
+	//     - `Folder` object - `Folder.childEntity`
+	//       property.
+	//       If recursive is false, the container list includes the reference
+	//       to the child entity in the folder instance.
+	//       If recursive is true, the server will follow the child
+	//       folder path(s) to collect additional childEntity references.
+	//     - `ResourcePool` object - `ResourcePool.vm`
+	//       and `ResourcePool.resourcePool` properties.
+	//       If recursive is false, the object list will contain references
+	//       to the virtual machines associated with this resource pool,
+	//       and references to virtual machines associated with the
+	//       immediate child resource pools. If recursive is true,
+	//       the server will follow all child resource pool paths
+	//       extending from the immediate children (and their children,
+	//       and so on) to collect additional references to virtual machines.
+	//     - `ComputeResource` object - `ComputeResource.host`
+	//       and `ComputeResource.resourcePool` properties.
+	//       If recursive is false, the object list will contain references
+	//       to the host systems associated with this compute resource,
+	//       references to virtual machines associated with the
+	//       host systems, and references to virtual machines associated
+	//       with the immediate child resource pools.
+	//       If recursive is true, the server will follow the child
+	//       resource pool paths (and their child resource pool paths,
+	//       and so on) to collect additional references to virtual machines.
+	//     - `Datacenter` object - `Datacenter.vmFolder`,
+	//       `Datacenter.hostFolder`,
+	//       `Datacenter.datastoreFolder`, and
+	//       `Datacenter.networkFolder` properties.
+	//       If recursive is set to false, the server uses the
+	//       immediate child folders for the virtual machines,
+	//       hosts, datastores, and networks associated with this
+	//       datacenter. If recursive is set to true, the server
+	//       will follow the folder paths to collect references
+	//       to additional objects.
+	//     - `HostSystem` object - `HostSystem.vm`
+	//       property.
+	//       The view object list contains references to the virtual machines
+	//       associated with this host system. The value of recursive does not
+	//       affect this behavior.
 	Recursive bool `xml:"recursive" json:"recursive"`
 }
 
@@ -18792,8 +18792,8 @@ type CustomizationLinuxPrep struct {
 	// See the <a href="https://kb.vmware.com/selfservice/microsites/search.do?language=en_US&cmd=displayKC&externalId=2145518" target="_blank">List of supported time zones for different vSphere versions in Linux/Unix systems</a>.
 	TimeZone string `xml:"timeZone,omitempty" json:"timeZone,omitempty"`
 	// Specifies whether the hardware clock is in UTC or local time.
-	//   - True when the hardware clock is in UTC.
-	//   - False when the hardware clock is in local time.
+	//     - True when the hardware clock is in UTC.
+	//     - False when the hardware clock is in local time.
 	HwClockUTC *bool `xml:"hwClockUTC" json:"hwClockUTC,omitempty"`
 	// The script to run before and after GOS customization.
 	ScriptText string `xml:"scriptText,omitempty" json:"scriptText,omitempty"`
@@ -19348,8 +19348,8 @@ type DVPortConfigSpec struct {
 	//
 	// The valid values
 	// are:
-	//   - `edit`
-	//   - `remove`
+	//     - `edit`
+	//     - `remove`
 	Operation string `xml:"operation" json:"operation"`
 	// Key of the port to be reconfigured.
 	Key string `xml:"key,omitempty" json:"key,omitempty"`
@@ -20241,12 +20241,12 @@ type DVSFailureCriteria struct {
 
 	// To use link speed as the criteria, _checkSpeed_ must be one of
 	// the following values:
-	//   - `*exact*`: Use exact speed to detect link failure.
-	//     `*speed*` is the configured exact speed in megabits per second.
-	//   - `*minimum*`: Use minimum speed to detect failure.
-	//     `*speed*` is the configured minimum speed in megabits per second.
-	//   - **empty string**: Do not use link speed to detect failure.
-	//     `*speed*` is unused in this case.
+	//     - `*exact*`: Use exact speed to detect link failure.
+	//       `*speed*` is the configured exact speed in megabits per second.
+	//     - `*minimum*`: Use minimum speed to detect failure.
+	//       `*speed*` is the configured minimum speed in megabits per second.
+	//     - **empty string**: Do not use link speed to detect failure.
+	//       `*speed*` is unused in this case.
 	CheckSpeed *StringPolicy `xml:"checkSpeed,omitempty" json:"checkSpeed,omitempty"`
 	// See also `DVSFailureCriteria.checkSpeed`.
 	Speed *IntPolicy `xml:"speed,omitempty" json:"speed,omitempty"`
@@ -20775,12 +20775,12 @@ type DVSNetworkResourceManagementCapability struct {
 	// Flag to indicate whether Network Resource Control version 3 is supported.
 	//
 	// The API supported by Network Resource Control version 3 include:
-	//  1. VM virtual NIC network resource specification
-	//     `VirtualEthernetCardResourceAllocation`
-	//  2. VM virtual NIC network resource pool specification
-	//     `DVSVmVnicNetworkResourcePool`
-	//  3. Host infrastructure traffic network resource specification
-	//     `DvsHostInfrastructureTrafficResource`
+	// 1. VM virtual NIC network resource specification
+	//        `VirtualEthernetCardResourceAllocation`
+	// 2. VM virtual NIC network resource pool specification
+	//        `DVSVmVnicNetworkResourcePool`
+	// 3. Host infrastructure traffic network resource specification
+	//        `DvsHostInfrastructureTrafficResource`
 	//
 	// Network Resource Control version 3 is supported for Switch Version 6.0 or later.
 	NetworkResourceControlVersion3Supported *bool `xml:"networkResourceControlVersion3Supported" json:"networkResourceControlVersion3Supported,omitempty"`
@@ -23395,7 +23395,7 @@ type DiagnosticManagerLogDescriptor struct {
 	//
 	// Typical
 	// mime-types include:
-	//   - text/plain - for a plain log file
+	//     - text/plain - for a plain log file
 	MimeType string `xml:"mimeType" json:"mimeType"`
 	// Localized description of log file.
 	Info BaseDescription `xml:"info,typeattr" json:"info"`
@@ -28429,14 +28429,14 @@ type EntityBackupConfig struct {
 	ConfigBlob []byte `xml:"configBlob" json:"configBlob"`
 	// Unique identifier of the exported entity or the entity to be restored
 	// through an import operation.
-	//   - If you are importing a virtual distributed switch and the import type is
-	//     `applyToEntitySpecified`,
-	//     set the <code>key</code> to
-	//     `DistributedVirtualSwitch*.*DistributedVirtualSwitch.uuid`.
-	//   - If you are importing a virtual distributed portgroup and the import type is
-	//     `applyToEntitySpecified`,
-	//     set the <code>key</code> to
-	//     `DistributedVirtualPortgroup*.*DistributedVirtualPortgroup.key`.
+	//     - If you are importing a virtual distributed switch and the import type is
+	//       `applyToEntitySpecified`,
+	//       set the <code>key</code> to
+	//       `DistributedVirtualSwitch*.*DistributedVirtualSwitch.uuid`.
+	//     - If you are importing a virtual distributed portgroup and the import type is
+	//       `applyToEntitySpecified`,
+	//       set the <code>key</code> to
+	//       `DistributedVirtualPortgroup*.*DistributedVirtualPortgroup.key`.
 	//
 	// The Server ignores the key value when the import operation creates a new entity.
 	Key string `xml:"key,omitempty" json:"key,omitempty"`
@@ -28732,11 +28732,11 @@ type EventAlarmExpression struct {
 	// The eventTypeId of the event to match.
 	//
 	// The semantics of how eventTypeId matching is done is as follows:
-	//   - If the event being matched is of type `EventEx`
-	//     or `ExtendedEvent`, then we match this value
-	//     against the <code>eventTypeId</code> (for <code>EventEx</code>) or
-	//     <code>eventId</code> (for <code>ExtendedEvent</code>) member of the Event.
-	//   - Otherwise, we match it against the type of the Event itself.
+	//     - If the event being matched is of type `EventEx`
+	//       or `ExtendedEvent`, then we match this value
+	//       against the <code>eventTypeId</code> (for <code>EventEx</code>) or
+	//       <code>eventId</code> (for <code>ExtendedEvent</code>) member of the Event.
+	//     - Otherwise, we match it against the type of the Event itself.
 	//
 	// Either <code>eventType</code> or <code>eventTypeId</code> _must_
 	// be set.
@@ -28747,15 +28747,15 @@ type EventAlarmExpression struct {
 	// is propagated to child entities in the VirtualCenter inventory depending
 	// on the value of this attribute. If objectType is any of the following,
 	// the alarm is propagated down to all children of that type:
-	//   - A datacenter: `Datacenter`.
-	//   - A cluster of host systems: `ClusterComputeResource`.
-	//   - A single host system: `HostSystem`.
-	//   - A resource pool representing a set of physical resources on a single host:
-	//     `ResourcePool`.
-	//   - A virtual machine: `VirtualMachine`.
-	//   - A datastore: `Datastore`.
-	//   - A network: `Network`.
-	//   - A distributed virtual switch: `DistributedVirtualSwitch`.
+	//     - A datacenter: `Datacenter`.
+	//     - A cluster of host systems: `ClusterComputeResource`.
+	//     - A single host system: `HostSystem`.
+	//     - A resource pool representing a set of physical resources on a single host:
+	//       `ResourcePool`.
+	//     - A virtual machine: `VirtualMachine`.
+	//     - A datastore: `Datastore`.
+	//     - A network: `Network`.
+	//     - A distributed virtual switch: `DistributedVirtualSwitch`.
 	//
 	// If objectType is unspecified or not contained in the above list,
 	// the event alarm is not propagated down to child entities in the
@@ -28922,24 +28922,24 @@ type EventDescriptionEventDetail struct {
 	// For example, the BadUserNameSessionEvent may produce the
 	// following string:
 	//
-	//	<EventLongDescription id="vim.event.BadUserNameSessionEvent">
-	//	   <description>
-	//	      The user could not be logged in because of an unknown or invalid
-	//	      user name.
-	//	   </description>
-	//	   <cause>
-	//	      <description>The user name was unknown to the system</description>
-	//	      <action>Use a user name known to the system user directory</action>
-	//	      <action>(On Linux) Check if the user directory is correctly
-	//	              configured.</action>
-	//	      <action>Check the health of the domain controller (if you are using
-	//	              Active Directory)</action>
-	//	   </cause>
-	//	   <cause>
-	//	      <description>The user provided an invalid password</description>
-	//	      <action>Supply the correct password</action>
-	//	   </cause>
-	//	</EventLongDescription>
+	//              <EventLongDescription id="vim.event.BadUserNameSessionEvent">
+	//                 <description>
+	//                    The user could not be logged in because of an unknown or invalid
+	//                    user name.
+	//                 </description>
+	//                 <cause>
+	//                    <description>The user name was unknown to the system</description>
+	//                    <action>Use a user name known to the system user directory</action>
+	//                    <action>(On Linux) Check if the user directory is correctly
+	//                            configured.</action>
+	//                    <action>Check the health of the domain controller (if you are using
+	//                            Active Directory)</action>
+	//                 </cause>
+	//                 <cause>
+	//                    <description>The user provided an invalid password</description>
+	//                    <action>Supply the correct password</action>
+	//                 </cause>
+	//              </EventLongDescription>
 	LongDescription string `xml:"longDescription,omitempty" json:"longDescription,omitempty"`
 }
 
@@ -29068,11 +29068,11 @@ type EventFilterSpec struct {
 	// exception may be thrown by `EventManager.CreateCollectorForEvents`.
 	//
 	// The semantics of how eventTypeId matching is done is as follows:
-	//   - If the event being collected is of type `EventEx`
-	//     or `ExtendedEvent`, then we match against the
-	//     <code>eventTypeId</code> (for <code>EventEx</code>) or
-	//     <code>eventId</code> (for <code>ExtendedEvent</code>) member of the Event.
-	//   - Otherwise, we match against the type of the Event itself.
+	//     - If the event being collected is of type `EventEx`
+	//       or `ExtendedEvent`, then we match against the
+	//       <code>eventTypeId</code> (for <code>EventEx</code>) or
+	//       <code>eventId</code> (for <code>ExtendedEvent</code>) member of the Event.
+	//     - Otherwise, we match against the type of the Event itself.
 	//
 	// If neither this property, nor <code>type</code>, is set, events are
 	// collected regardless of their types.
@@ -29896,11 +29896,11 @@ type Extension struct {
 	// Extension names can only contain characters belonging to the
 	// lower ASCII character set (UTF-7) with the exception of the
 	// following characters:
-	//  1. All whitespace characters ("space" - ascii character 0x20 is allowed)
-	//  2. Control characters
-	//  3. Comma (ascii 0x2c), Forward slash (ascii 0x2f), Backward slash (ascii 0x5c),
-	//     Hash/Pound (ascii 0x23), Plus (ascii 0x2b), Greater (ascii 0x3e), Lesser (ascii 0x3c),
-	//     Equals (ascii 0x3d), Semi-colon (ascii 0x3b) and Double quote (ascii 0x22).
+	// 1. All whitespace characters ("space" - ascii character 0x20 is allowed)
+	// 2. Control characters
+	// 3. Comma (ascii 0x2c), Forward slash (ascii 0x2f), Backward slash (ascii 0x5c),
+	//        Hash/Pound (ascii 0x23), Plus (ascii 0x2b), Greater (ascii 0x3e), Lesser (ascii 0x3c),
+	//        Equals (ascii 0x3d), Semi-colon (ascii 0x3b) and Double quote (ascii 0x22).
 	Key string `xml:"key" json:"key"`
 	// Company information.
 	Company string `xml:"company,omitempty" json:"company,omitempty"`
@@ -29990,39 +29990,37 @@ type ExtensionEventTypeInfo struct {
 	//
 	// The structure of this descriptor is:
 	//
-	//	<EventType>
-	//	  <eventTypeID>eventID</eventTypeID>
-	//	  <description>Optional description for event eventID</description>
-	//	  <-- Optional arguments: -->
-	//	  <arguments>
-	//	     <-- Zero or more of: -->
-	//	     <argument>
-	//	       <name>argName</name>
-	//	       <type>argtype</name>
-	//	     </argument>
-	//	  </arguments>
-	//	</EventType>
-	//
+	//          <EventType>
+	//            <eventTypeID>eventID</eventTypeID>
+	//            <description>Optional description for event eventID</description>
+	//            <-- Optional arguments: -->
+	//            <arguments>
+	//               <-- Zero or more of: -->
+	//               <argument>
+	//                 <name>argName</name>
+	//                 <type>argtype</name>
+	//               </argument>
+	//            </arguments>
+	//          </EventType>
 	// where _argtype_ can be one of the following:
-	//   - This is an example list and should be considered as incomplete.
-	//
+	//     - This is an example list and should be considered as incomplete.
 	// <!-- -->
-	//   - Primitive types:
-	//   - _string_
-	//   - _bool_
-	//   - _int_
-	//   - _long_
-	//   - _float_
-	//   - _moid_
-	//   - Entity reference types:
-	//   - _vm_
-	//   - _host_
-	//   - _resourcepool_
-	//   - _computeresource_
-	//   - _datacenter_
-	//   - _datastore_
-	//   - _network_
-	//   - _dvs_
+	//     - Primitive types:
+	//       - _string_
+	//       - _bool_
+	//       - _int_
+	//       - _long_
+	//       - _float_
+	//       - _moid_
+	//     - Entity reference types:
+	//       - _vm_
+	//       - _host_
+	//       - _resourcepool_
+	//       - _computeresource_
+	//       - _datacenter_
+	//       - _datastore_
+	//       - _network_
+	//       - _dvs_
 	EventTypeSchema string `xml:"eventTypeSchema,omitempty" json:"eventTypeSchema,omitempty"`
 }
 
@@ -31299,6 +31297,7 @@ type FileTransferInformation struct {
 	// Multiple GET requests cannot be sent to the URL simultaneously. URL
 	// will become invalid once a successful GET request is sent.
 	//
+	//
 	// The host part of the URL is returned as '\*' if the hostname to be used
 	// is the name of the server to which the call was made. For example, if
 	// the call is made to esx-svr-1.domain1.com, and the file is available for
@@ -31308,6 +31307,7 @@ type FileTransferInformation struct {
 	// `https://&#42;/guestFile?id=1&token=1234`.
 	// The client replaces the asterisk with the server name on which it
 	// invoked the call.
+	//
 	//
 	// The URL is valid only for 10 minutes from the time it is generated.
 	// Also, the URL becomes invalid whenever the virtual machine is powered
@@ -33246,12 +33246,12 @@ type GuestInfo struct {
 	// Operation mode of guest operating system.
 	//
 	// One of:
-	//   - "running" - Guest is running normally.
-	//   - "shuttingdown" - Guest has a pending shutdown command.
-	//   - "resetting" - Guest has a pending reset command.
-	//   - "standby" - Guest has a pending standby command.
-	//   - "notrunning" - Guest is not running.
-	//   - "unknown" - Guest information is not available.
+	//     - "running" - Guest is running normally.
+	//     - "shuttingdown" - Guest has a pending shutdown command.
+	//     - "resetting" - Guest has a pending reset command.
+	//     - "standby" - Guest has a pending standby command.
+	//     - "notrunning" - Guest is not running.
+	//     - "unknown" - Guest information is not available.
 	GuestState string `xml:"guestState" json:"guestState"`
 	// Application heartbeat status.
 	//
@@ -34788,23 +34788,23 @@ type HostActiveDirectory struct {
 	//
 	// You can specify
 	// the following values:
-	//   - `add`:
-	//     Add the host to the domain. The ESX Server will use the
-	//     `HostActiveDirectorySpec` information
-	//     (domain, account user name and password) to call
-	//     `HostActiveDirectoryAuthentication.JoinDomain_Task` and optionally
-	//     configure smart card authentication by calling
-	//     `HostActiveDirectoryAuthentication.DisableSmartCardAuthentication`
-	//     and replacing the trust anchors with those provided.
-	//   - `remove`:
-	//     Remove the host from its current domain.
-	//     The ESX Server will call
-	//     `HostActiveDirectoryAuthentication.LeaveCurrentDomain_Task`, specifying
-	//     <code>True</code> for the <code>force</code> parameter to delete
-	//     existing permissions.
-	//     `HostActiveDirectoryAuthentication.DisableSmartCardAuthentication`
-	//     is also called if smart card authentication is enabled and trust
-	//     anchors are removed.
+	//     - `add`:
+	//       Add the host to the domain. The ESX Server will use the
+	//       `HostActiveDirectorySpec` information
+	//       (domain, account user name and password) to call
+	//       `HostActiveDirectoryAuthentication.JoinDomain_Task` and optionally
+	//       configure smart card authentication by calling
+	//       `HostActiveDirectoryAuthentication.DisableSmartCardAuthentication`
+	//       and replacing the trust anchors with those provided.
+	//     - `remove`:
+	//       Remove the host from its current domain.
+	//       The ESX Server will call
+	//       `HostActiveDirectoryAuthentication.LeaveCurrentDomain_Task`, specifying
+	//       <code>True</code> for the <code>force</code> parameter to delete
+	//       existing permissions.
+	//       `HostActiveDirectoryAuthentication.DisableSmartCardAuthentication`
+	//       is also called if smart card authentication is enabled and trust
+	//       anchors are removed.
 	//
 	// See also `HostConfigChangeOperation_enum`.
 	ChangeOperation string `xml:"changeOperation" json:"changeOperation"`
@@ -35080,10 +35080,10 @@ type HostAuthenticationManagerInfo struct {
 
 	// An array containing entries for local authentication and host
 	// Active Directory authentication.
-	//   - `HostLocalAuthenticationInfo` - Local authentication is always enabled.
-	//   - `HostActiveDirectoryInfo` - Host Active Directory authentication information
-	//     includes the name of the domain, membership status,
-	//     and a list of other domains trusted by the membership domain.
+	//     - `HostLocalAuthenticationInfo` - Local authentication is always enabled.
+	//     - `HostActiveDirectoryInfo` - Host Active Directory authentication information
+	//       includes the name of the domain, membership status,
+	//       and a list of other domains trusted by the membership domain.
 	AuthConfig []BaseHostAuthenticationStoreInfo `xml:"authConfig,typeattr" json:"authConfig"`
 }
 
@@ -35097,9 +35097,9 @@ type HostAuthenticationStoreInfo struct {
 	DynamicData
 
 	// Indicates whether the authentication store is configured.
-	//   - Host Active Directory authentication - <code>enabled</code>
-	//     is <code>True</code> if the host is a member of a domain.
-	//   - Local authentication - <code>enabled</code> is always <code>True</code>.
+	//     - Host Active Directory authentication - <code>enabled</code>
+	//       is <code>True</code> if the host is a member of a domain.
+	//     - Local authentication - <code>enabled</code> is always <code>True</code>.
 	Enabled bool `xml:"enabled" json:"enabled"`
 }
 
@@ -39410,10 +39410,10 @@ type HostHyperThreadScheduleInfo struct {
 	// The flag to indicate whether or not the CPU scheduler
 	// should treat hyperthreads as
 	// schedulable resources the next time the CPU scheduler starts.
-	//   - This property is set to "true" by successfully invoking the
-	//     `enableHyperThreading()` method.
-	//   - This property is set to "false" by successfully invoking the
-	//     `disableHyperthreading()` method.
+	//     - This property is set to "true" by successfully invoking the
+	//       `enableHyperThreading()` method.
+	//     - This property is set to "false" by successfully invoking the
+	//       `disableHyperthreading()` method.
 	Config bool `xml:"config" json:"config"`
 }
 
@@ -41343,16 +41343,16 @@ type HostMultipathInfoLogicalUnitPolicy struct {
 	// Use one of the following
 	// strings:
 	// For NMP plugin
-	//   - <code>VMW\_PSP\_FIXED</code> - Use a preferred path whenever possible.
-	//   - <code>VMW\_PSP\_RR</code> - Load balance.
-	//   - <code>VMW\_PSP\_MRU</code> - Use the most recently used path.
+	//     - <code>VMW\_PSP\_FIXED</code> - Use a preferred path whenever possible.
+	//     - <code>VMW\_PSP\_RR</code> - Load balance.
+	//     - <code>VMW\_PSP\_MRU</code> - Use the most recently used path.
 	//
 	// For HPP plugin
-	//   - <code>FIXED</code> - Use a preferred path whenever possible.
-	//   - <code>LB-RR</code> - Load Balance - round robin.
-	//   - <code>LB-IOPS</code> - Load Balance - iops.
-	//   - <code>LB-BYTES</code> - Load Balance - bytes.
-	//   - <code>LB--Latency</code> - Load balance - least latency.
+	//     - <code>FIXED</code> - Use a preferred path whenever possible.
+	//     - <code>LB-RR</code> - Load Balance - round robin.
+	//     - <code>LB-IOPS</code> - Load Balance - iops.
+	//     - <code>LB-BYTES</code> - Load Balance - bytes.
+	//     - <code>LB--Latency</code> - Load balance - least latency.
 	//
 	// You can also use the
 	// `HostStorageSystem.QueryPathSelectionPolicyOptions` method
@@ -41403,8 +41403,8 @@ type HostMultipathInfoPath struct {
 	// Use this name to configure LogicalUnit multipathing policy using `HostStorageSystem.EnableMultipathPath` and `HostStorageSystem.DisableMultipathPath`.
 	Name string `xml:"name" json:"name"`
 	// Deprecated as of VI API 4.0:
-	//   - System reported path states are available in `HostMultipathInfoPath.state`.
-	//   - Paths slated for I/O can be found using `HostMultipathInfoPath.isWorkingPath`.
+	//     - System reported path states are available in `HostMultipathInfoPath.state`.
+	//     - Paths slated for I/O can be found using `HostMultipathInfoPath.isWorkingPath`.
 	//
 	// State of the path.
 	//
@@ -42300,12 +42300,12 @@ type HostNicFailureCriteria struct {
 	//
 	// To use link speed as the criteria, _checkSpeed_ must be one of
 	// the following values:
-	//   - `*exact*`: Use exact speed to detect link failure.
-	//     `*speed*` is the configured exact speed in megabits per second.
-	//   - `*minimum*`: Use minimum speed to detect failure.
-	//     `*speed*` is the configured minimum speed in megabits per second.
-	//   - **empty string**: Do not use link speed to detect failure.
-	//     `*speed*` is unused in this case.
+	//     - `*exact*`: Use exact speed to detect link failure.
+	//       `*speed*` is the configured exact speed in megabits per second.
+	//     - `*minimum*`: Use minimum speed to detect failure.
+	//       `*speed*` is the configured minimum speed in megabits per second.
+	//     - **empty string**: Do not use link speed to detect failure.
+	//       `*speed*` is unused in this case.
 	CheckSpeed string `xml:"checkSpeed,omitempty" json:"checkSpeed,omitempty"`
 	// Deprecated as of VI API 5.1, this property is not supported.
 	//
@@ -42401,10 +42401,10 @@ type HostNicTeamingPolicy struct {
 
 	// Network adapter teaming policy includes failover and load balancing,
 	// It can be one of the following:
-	//   - `*loadbalance\_ip*`: route based on ip hash.
-	//   - `*loadbalance\_srcmac*`: route based on source MAC hash.
-	//   - `*loadbalance\_srcid*`: route based on the source of the port ID.
-	//   - `*failover\_explicit*`: use explicit failover order.
+	//     - `*loadbalance\_ip*`: route based on ip hash.
+	//     - `*loadbalance\_srcmac*`: route based on source MAC hash.
+	//     - `*loadbalance\_srcid*`: route based on the source of the port ID.
+	//     - `*failover\_explicit*`: use explicit failover order.
 	//
 	// See also `HostNetCapabilities.nicTeamingPolicy`.
 	Policy string `xml:"policy,omitempty" json:"policy,omitempty"`
@@ -42748,7 +42748,7 @@ type HostNvmeConnectSpec struct {
 	// If unset, it defaults to a reasonable value which may vary between
 	// releases (currently 30 seconds).
 	// For further information, see:
-	//   - "NVM Express 1.3", Section 5.21.1.15, "Keep Alive Timer"
+	//     - "NVM Express 1.3", Section 5.21.1.15, "Keep Alive Timer"
 	KeepAliveTimeout int32 `xml:"keepAliveTimeout,omitempty" json:"keepAliveTimeout,omitempty"`
 }
 
@@ -42780,8 +42780,8 @@ type HostNvmeController struct {
 	// Each NVME controller is associated with an NVME subsystem
 	// which can present a collection of controllers to the adapter.
 	// For more details, refer to:
-	//   - "NVM Express over Fabrics 1.0", Section 1.5.2,
-	//     "NVM Subsystem".
+	//     - "NVM Express over Fabrics 1.0", Section 1.5.2,
+	//       "NVM Subsystem".
 	Subnqn string `xml:"subnqn" json:"subnqn"`
 	// Name of the controller.
 	//
@@ -42798,15 +42798,15 @@ type HostNvmeController struct {
 	//
 	// The set of possible values is described in `HostNvmeTransportType_enum`.
 	// For details, see:
-	//   - "NVM Express over Fabrics 1.0", Section 1.5.1,
-	//     "Fabrics and Transports".
+	//     - "NVM Express over Fabrics 1.0", Section 1.5.1,
+	//       "Fabrics and Transports".
 	TransportType string `xml:"transportType" json:"transportType"`
 	// Indicates whether fused operations are supported by the controller.
 	//
 	// An NVME controller may support fused operations. This is required
 	// to support shared storage, otherwise data corruption may occur.
 	// For more details, see:
-	//   - "NVM Express 1.3", Section 6.2, "Fused Operations".
+	//     - "NVM Express 1.3", Section 6.2, "Fused Operations".
 	FusedOperationSupported bool `xml:"fusedOperationSupported" json:"fusedOperationSupported"`
 	// The number of I/O queues allocated for the controller.
 	NumberOfQueues int32 `xml:"numberOfQueues" json:"numberOfQueues"`
@@ -42814,15 +42814,15 @@ type HostNvmeController struct {
 	//
 	// This will not be greater than the Maximum Queue Entries Supported
 	// (mqes) value for the controller. For more information, see:
-	//   - "NVM Express 1.3", section 3.1, "Register definition".
+	//     - "NVM Express 1.3", section 3.1, "Register definition".
 	QueueSize int32 `xml:"queueSize" json:"queueSize"`
 	// List of NVME namespaces attached to the controller.
 	//
 	// Namespaces provide access to a non-volatile storage medium
 	// which is part of the NVM subsystem. For an overview, see:
-	//   - "NVM Express over Fabrics 1.0", Section 1.5.2,
-	//     "NVM Subsystem".
-	//   - "NVM Express 1.3", section 6.1, "Namespaces".
+	//     - "NVM Express over Fabrics 1.0", Section 1.5.2,
+	//       "NVM Subsystem".
+	//     - "NVM Express 1.3", section 6.1, "Namespaces".
 	AttachedNamespace []HostNvmeNamespace `xml:"attachedNamespace,omitempty" json:"attachedNamespace,omitempty"`
 	// The vendor ID of the controller, if available.
 	VendorId string `xml:"vendorId,omitempty" json:"vendorId,omitempty"`
@@ -42947,8 +42947,8 @@ type HostNvmeDiscoveryLogEntry struct {
 	// Corresponds to the PORTID field in the Discovery Log
 	// Page Entry as specified by the NVME over Fabrics spec.
 	// For an overview, see:
-	//   - "NVM Express over Fabrics 1.0", Section 1.5.2,
-	//     NVM Subsystem
+	//     - "NVM Express over Fabrics 1.0", Section 1.5.2,
+	//       NVM Subsystem
 	SubsystemPortId int32 `xml:"subsystemPortId" json:"subsystemPortId"`
 	// NVME Controller ID within the NVM subsystem.
 	//
@@ -43036,7 +43036,7 @@ type HostNvmeNamespace struct {
 	//
 	// The namespace ID is only unique among the namespaces
 	// attached to the same controller. For details, see:
-	//   - "NVM Express 1.3", section 6.1, "Namespaces".
+	//     - "NVM Express 1.3", section 6.1, "Namespaces".
 	Id int32 `xml:"id" json:"id"`
 	// Block size of the namespace in bytes.
 	//
@@ -43049,8 +43049,8 @@ type HostNvmeNamespace struct {
 	//
 	// Corresponds to the NCAP field in the Identify Namespace data
 	// structure:
-	//   - "NVM Express 1.3", Section 5.15, Figure 114,
-	//     "Identify Namespace Data Structure"
+	//     - "NVM Express 1.3", Section 5.15, Figure 114,
+	//       "Identify Namespace Data Structure"
 	CapacityInBlocks int64 `xml:"capacityInBlocks" json:"capacityInBlocks"`
 }
 
@@ -43169,8 +43169,8 @@ type HostNvmeOverTcpParameters struct {
 	// described in `HostDigestVerificationSetting_enum`. If unset,
 	// a default value of disabled is assumed.
 	// For details, see:
-	//   - NVM Express Technical Proposal 8000 - NVMe/TCP Transport,
-	//     Section 7.4.10.2, "Initialize Connection Request PDU (ICReq)" - DGST field.
+	//     - NVM Express Technical Proposal 8000 - NVMe/TCP Transport,
+	//       Section 7.4.10.2, "Initialize Connection Request PDU (ICReq)" - DGST field.
 	//
 	// When part of `HostNvmeDiscoveryLogEntry`, this value is unset.
 	DigestVerification string `xml:"digestVerification,omitempty" json:"digestVerification,omitempty"`
@@ -44127,11 +44127,11 @@ type HostPortGroupSpec struct {
 	// The VLAN ID for ports using this port group.
 	//
 	// Possible values:
-	//   - A value of 0 specifies that you do not want the port group associated
-	//     with a VLAN.
-	//   - A value from 1 to 4094 specifies a VLAN ID for the port group.
-	//   - A value of 4095 specifies that the port group should use trunk mode,
-	//     which allows the guest operating system to manage its own VLAN tags.
+	//     - A value of 0 specifies that you do not want the port group associated
+	//       with a VLAN.
+	//     - A value from 1 to 4094 specifies a VLAN ID for the port group.
+	//     - A value of 4095 specifies that the port group should use trunk mode,
+	//       which allows the guest operating system to manage its own VLAN tags.
 	VlanId int32 `xml:"vlanId" json:"vlanId"`
 	// The identifier of the virtual switch on which
 	// this port group is located.
@@ -44767,8 +44767,8 @@ type HostProxySwitchConfig struct {
 	// this configuration specification.
 	//
 	// Valid values are:
-	//   - `edit`
-	//   - `remove`
+	//     - `edit`
+	//     - `remove`
 	//
 	// See also `HostConfigChangeOperation_enum`.
 	ChangeOperation string `xml:"changeOperation,omitempty" json:"changeOperation,omitempty"`
@@ -44934,18 +44934,18 @@ type HostQueryVirtualDiskUuidRequestType struct {
 	// > _scheme_://_authority_/folder/_path_?dsName=_dsName_
 	//
 	// where
-	//   - _scheme_ is <code>http</code> or <code>https</code>.
-	//   - _authority_ specifies the hostname or IP address of the VirtualCenter or
-	//     ESX server and optionally the port.
-	//   - _dsName_ is the name of the Datastore.
-	//   - _path_ is a slash-delimited path from the root of the datastore.
+	//     - _scheme_ is <code>http</code> or <code>https</code>.
+	//     - _authority_ specifies the hostname or IP address of the VirtualCenter or
+	//       ESX server and optionally the port.
+	//     - _dsName_ is the name of the Datastore.
+	//     - _path_ is a slash-delimited path from the root of the datastore.
 	//
 	// A datastore path has the form
 	// > \[_datastore_\] _path_
 	//
 	// where
-	//   - _datastore_ is the datastore name.
-	//   - _path_ is a slash-delimited path from the root of the datastore.
+	//     - _datastore_ is the datastore name.
+	//     - _path_ is a slash-delimited path from the root of the datastore.
 	//
 	// An example datastore path is "\[storage\] path/to/file.extension".
 	Name string `xml:"name" json:"name"`
@@ -45984,18 +45984,18 @@ type HostSetVirtualDiskUuidRequestType struct {
 	// > _scheme_://_authority_/folder/_path_?dsName=_dsName_
 	//
 	// where
-	//   - _scheme_ is <code>http</code> or <code>https</code>.
-	//   - _authority_ specifies the hostname or IP address of the VirtualCenter or
-	//     ESX server and optionally the port.
-	//   - _dsName_ is the name of the Datastore.
-	//   - _path_ is a slash-delimited path from the root of the datastore.
+	//     - _scheme_ is <code>http</code> or <code>https</code>.
+	//     - _authority_ specifies the hostname or IP address of the VirtualCenter or
+	//       ESX server and optionally the port.
+	//     - _dsName_ is the name of the Datastore.
+	//     - _path_ is a slash-delimited path from the root of the datastore.
 	//
 	// A datastore path has the form
 	// > \[_datastore_\] _path_
 	//
 	// where
-	//   - _datastore_ is the datastore name.
-	//   - _path_ is a slash-delimited path from the root of the datastore.
+	//     - _datastore_ is the datastore name.
+	//     - _path_ is a slash-delimited path from the root of the datastore.
 	//
 	// An example datastore path is "\[storage\] path/to/file.extension".
 	Name string `xml:"name" json:"name"`
@@ -46755,8 +46755,8 @@ type HostSystemInfo struct {
 	// Command line string to identify different boot options used for host.
 	//
 	// Example of different boot options are:
-	//   - "runweasel": "System is booted for weasel installation"
-	//   - "ks": "System is booted for kickstart installation"
+	//     - "runweasel": "System is booted for weasel installation"
+	//     - "ks": "System is booted for kickstart installation"
 	BootCommandLine string `xml:"bootCommandLine,omitempty" json:"bootCommandLine,omitempty" vim:"8.0.3.0"`
 }
 
@@ -49163,13 +49163,11 @@ type HttpNfcLeaseDeviceUrl struct {
 	// For example if the client connected to "someHost" and the device
 	// url returned is:
 	//
-	//	http:// *:somePort/somePath
-	//
+	//          http:// *:somePort/somePath
 	// the client must substitute the "\*" with "someHost" before use. The resulting
 	// url would be:
 	//
-	//	http://someHost:somePort/somePath
-	//
+	//          http://someHost:somePort/somePath
 	// The server cannot return a valid hostname or IP address when the client
 	// connects via a NAT, a proxy, or when the server is multihomed.
 	Url string `xml:"url" json:"url"`
@@ -49229,17 +49227,15 @@ type HttpNfcLeaseHostInfo struct {
 
 	// The host url will be of the form
 	//
-	//	https://hostname/nfc/ticket id/
-	//
+	//         https://hostname/nfc/ticket id/
 	// The url can be used for both POST requests to a single device and for
 	// multi-POST requests to multiple devices. A single-POST URL is formed
 	// by adding the target id to the hostUrl:
 	//
-	//	https://hostname/nfc/ticket id/target id
-	//
+	//         https://hostname/nfc/ticket id/target id
 	// a multi-POST URL looks like
 	//
-	//	https://hostname/nfc/ticket id/multi?targets=id1,id2,id3,...
+	//         https://hostname/nfc/ticket id/multi?targets=id1,id2,id3,...
 	Url string `xml:"url" json:"url"`
 	// SSL thumbprint for the host the URL refers to.
 	//
@@ -52133,22 +52129,22 @@ type IpPoolIpPoolConfigInfo struct {
 	// Address of the subnet.
 	//
 	// For example:
-	//   - IPv4: 192.168.5.0
-	//   - IPv6: 2001:0db8:85a3::
+	//     - IPv4: 192.168.5.0
+	//     - IPv6: 2001:0db8:85a3::
 	SubnetAddress string `xml:"subnetAddress,omitempty" json:"subnetAddress,omitempty"`
 	// Netmask
 	//
 	// For example:
-	//   - IPv4: 255.255.255.0
-	//   - IPv6: ffff:ffff:ffff::
+	//     - IPv4: 255.255.255.0
+	//     - IPv6: ffff:ffff:ffff::
 	Netmask string `xml:"netmask,omitempty" json:"netmask,omitempty"`
 	// Gateway.
 	//
 	// This can be an empty string - if no gateway is configured.
 	//
 	// Examples:
-	//   - IPv4: 192.168.5.1
-	//   - IPv6: 2001:0db8:85a3::1
+	//     - IPv4: 192.168.5.1
+	//     - IPv6: 2001:0db8:85a3::1
 	Gateway string `xml:"gateway,omitempty" json:"gateway,omitempty"`
 	// IP range.
 	//
@@ -52157,14 +52153,14 @@ type IpPoolIpPoolConfigInfo struct {
 	// of the range.
 	//
 	// For example:
-	//   - 192.0.2.235 # 20 is the IPv4 range from 192.0.2.235 to 192.0.2.254
-	//   - 2001::7334 # 20 is the IPv6 range from 2001::7334 to 2001::7347
+	//     - 192.0.2.235 # 20 is the IPv4 range from 192.0.2.235 to 192.0.2.254
+	//     - 2001::7334 # 20 is the IPv6 range from 2001::7334 to 2001::7347
 	Range string `xml:"range,omitempty" json:"range,omitempty"`
 	// DNS servers
 	//
 	// For example:
-	//   - IPv4: \["10.20.0.1", "10.20.0.2"\]
-	//   - IPv6: \["2001:0db8:85a3::0370:7334", "2001:0db8:85a3::0370:7335"\]
+	//     - IPv4: \["10.20.0.1", "10.20.0.2"\]
+	//     - IPv6: \["2001:0db8:85a3::0370:7334", "2001:0db8:85a3::0370:7335"\]
 	//
 	// If an empty list is passed, the existing value remains unchanged. To clear this
 	// list, pass an array containing the empty string as it's only element.
@@ -55899,10 +55895,10 @@ type MissingObject struct {
 	// Fault describing the failure to lookup this object
 	//
 	// The possible faults for missing objects are:
-	//   - `SystemError` if there was some unknown problem
-	//     looking up the object
-	//   - `ManagedObjectNotFound` if the object is no
-	//     longer available
+	//     - `SystemError` if there was some unknown problem
+	//       looking up the object
+	//     - `ManagedObjectNotFound` if the object is no
+	//       longer available
 	Fault LocalizedMethodFault `xml:"fault" json:"fault"`
 }
 
@@ -55951,10 +55947,10 @@ type MissingProperty struct {
 	// Fault describing the failure to retrieve the property value.
 	//
 	// The possible faults for missing properties are:
-	//   - `SystemError` if there was some unknown problem
-	//     reading the value
-	//   - `SecurityError` if the logged in session did
-	//     not have permission to read the value
+	//     - `SystemError` if there was some unknown problem
+	//       reading the value
+	//     - `SecurityError` if the logged in session did
+	//       not have permission to read the value
 	Fault LocalizedMethodFault `xml:"fault" json:"fault"`
 }
 
@@ -59633,11 +59629,11 @@ type OrAlarmExpression struct {
 	AlarmExpression
 
 	// List of alarm expressions that define the overall status of the alarm.
-	//   - The state of the alarm expression is gray if all subexpressions are gray.
-	//     Otherwise, gray subexpressions are ignored.
-	//   - The state is red if any subexpression is red.
-	//   - Otherwise, the state is yellow if any subexpression is yellow.
-	//   - Otherwise, the state of the alarm expression is green.
+	//     - The state of the alarm expression is gray if all subexpressions are gray.
+	//       Otherwise, gray subexpressions are ignored.
+	//     - The state is red if any subexpression is red.
+	//     - Otherwise, the state is yellow if any subexpression is yellow.
+	//     - Otherwise, the state of the alarm expression is green.
 	Expression []BaseAlarmExpression `xml:"expression,typeattr" json:"expression"`
 }
 
@@ -59899,9 +59895,9 @@ type OvfConsumerOstNode struct {
 	//
 	// As dictated by OVF, this list is subject to the
 	// following rules:
-	//   - The Envelope node must have exactly one child.
-	//   - VirtualSystemCollection nodes may have zero or more children.
-	//   - VirtualSystem nodes must have no children.
+	//     - The Envelope node must have exactly one child.
+	//     - VirtualSystemCollection nodes may have zero or more children.
+	//     - VirtualSystem nodes must have no children.
 	Child []OvfConsumerOstNode `xml:"child,omitempty" json:"child,omitempty"`
 	// The VM or vApp corresponding to this node.
 	//
@@ -60186,15 +60182,15 @@ type OvfCreateImportSpecParams struct {
 	// If set, all the disks in the deployed OVF will
 	// have get the same specified disk type (e.g., thin provisioned).
 	// The valid values for disk provisioning are:
-	//   - `monolithicSparse`
-	//   - `monolithicFlat`
-	//   - `twoGbMaxExtentSparse`
-	//   - `twoGbMaxExtentFlat`
-	//   - `thin`
-	//   - `thick`
-	//   - `sparse`
-	//   - `flat`
-	//   - `seSparse`
+	//     - `monolithicSparse`
+	//     - `monolithicFlat`
+	//     - `twoGbMaxExtentSparse`
+	//     - `twoGbMaxExtentFlat`
+	//     - `thin`
+	//     - `thick`
+	//     - `sparse`
+	//     - `flat`
+	//     - `seSparse`
 	//
 	// See also `VirtualDiskMode_enum`.
 	DiskProvisioning string `xml:"diskProvisioning,omitempty" json:"diskProvisioning,omitempty"`
@@ -62560,10 +62556,10 @@ type PerfInterval struct {
 	//
 	// A localized string that provides a
 	// name for the interval. Names include:
-	//   - "Past Day"
-	//   - "Past Week"
-	//   - "Past Month"
-	//   - "Past Year"
+	//     - "Past Day"
+	//     - "Past Week"
+	//     - "Past Month"
+	//     - "Past Year"
 	//
 	// The name is not meaningful in terms of system behavior. That is, the
 	// interval named &#147;Past Week&#148; works as it does because of its
@@ -62615,19 +62611,19 @@ type PerfMetricId struct {
 	//
 	// It identifies the instance of the metric
 	// with its source. This property may be empty.
-	//   - For memory and aggregated statistics, this property is empty.
-	//   - For host and virtual machine devices, this property contains the
-	//     name of the device, such as the name of the host-bus adapter or
-	//     the name of the virtual Ethernet adapter. For example,
-	//     &#147;mpx&#46;vmhba33&#58;C0&#58;T0&#58;L0&#148; or
-	//     &#147;vmnic0&#58;&#148;
-	//   - For a CPU, this property identifies the numeric position within
-	//     the CPU core, such as 0, 1, 2, 3.
-	//   - For a virtual disk, this property identifies the file type:
-	//   - DISKFILE, for virtual machine base-disk files
-	//   - SWAPFILE, for virtual machine swap files
-	//   - DELTAFILE, for virtual machine snapshot overhead files
-	//   - OTHERFILE, for all other files of a virtual machine
+	//     - For memory and aggregated statistics, this property is empty.
+	//     - For host and virtual machine devices, this property contains the
+	//       name of the device, such as the name of the host-bus adapter or
+	//       the name of the virtual Ethernet adapter. For example,
+	//       &#147;mpx&#46;vmhba33&#58;C0&#58;T0&#58;L0&#148; or
+	//       &#147;vmnic0&#58;&#148;
+	//     - For a CPU, this property identifies the numeric position within
+	//       the CPU core, such as 0, 1, 2, 3.
+	//     - For a virtual disk, this property identifies the file type:
+	//       - DISKFILE, for virtual machine base-disk files
+	//       - SWAPFILE, for virtual machine swap files
+	//       - DELTAFILE, for virtual machine snapshot overhead files
+	//       - OTHERFILE, for all other files of a virtual machine
 	Instance string `xml:"instance" json:"instance"`
 }
 
@@ -62776,8 +62772,8 @@ type PerfQuerySpec struct {
 	// one of the historical intervals for this property.
 	//
 	// See `PerfInterval` for more information.
-	//   - To obtain the greatest detail, use the provider&#146;s `PerfProviderSummary.refreshRate` for this
-	//     property.
+	//     - To obtain the greatest detail, use the provider&#146;s `PerfProviderSummary.refreshRate` for this
+	//       property.
 	IntervalId int32 `xml:"intervalId,omitempty" json:"intervalId,omitempty"`
 	// The format to be used while returning the statistics&#46;
 	//
@@ -64708,10 +64704,10 @@ type ProfileExecuteResult struct {
 	// When `HostProfile.ExecuteHostProfile` returns a success status,
 	// the <code>requireInput</code> list contains the complete list of parameters,
 	// consisting of the following data:
-	//   - Deferred parameter values resolved through successive calls to
-	//     `HostProfile.ExecuteHostProfile`.
-	//   - Default parameter values from the host configuration.
-	//   - User-specified values that override the defaults.
+	//     - Deferred parameter values resolved through successive calls to
+	//       `HostProfile.ExecuteHostProfile`.
+	//     - Default parameter values from the host configuration.
+	//     - User-specified values that override the defaults.
 	//
 	// You can specify the returned <code>requireInput</code> list in the
 	// <code>userInput</code> parameter to the
@@ -64933,17 +64929,17 @@ type ProfilePolicyOptionMetadata struct {
 	DynamicData
 
 	// Identifier for the policy option.
-	//   - The <code>id.key</code> value
-	//     (`ExtendedElementDescription*.*ElementDescription.key`)
-	//     identifies the policy option type.
-	//   - The <code>id.label</code> property
-	//     (`ExtendedElementDescription*.*Description.label`)
-	//     contains a brief localizable message describing the policy option.
-	//   - The <code>id.summary</code> property
-	//     (`ExtendedElementDescription*.*Description.summary`)
-	//     contains a localizable summary of the policy option.
-	//     Summary information can contain embedded variable names which can
-	//     be replaced with values from the <code>parameter</code> property.
+	//     - The <code>id.key</code> value
+	//       (`ExtendedElementDescription*.*ElementDescription.key`)
+	//       identifies the policy option type.
+	//     - The <code>id.label</code> property
+	//       (`ExtendedElementDescription*.*Description.label`)
+	//       contains a brief localizable message describing the policy option.
+	//     - The <code>id.summary</code> property
+	//       (`ExtendedElementDescription*.*Description.summary`)
+	//       contains a localizable summary of the policy option.
+	//       Summary information can contain embedded variable names which can
+	//       be replaced with values from the <code>parameter</code> property.
 	Id ExtendedElementDescription `xml:"id" json:"id"`
 	// Metadata about the parameters for the policy option.
 	Parameter []ProfileParameterMetadata `xml:"parameter,omitempty" json:"parameter,omitempty"`
@@ -65139,9 +65135,9 @@ type PropertyChange struct {
 	//
 	// Nested
 	// properties are specified by paths; for example,
-	//   - foo.bar
-	//   - foo.arProp\["key val"\]
-	//   - foo.arProp\["key val"\].baz
+	//     - foo.bar
+	//     - foo.arProp\["key val"\]
+	//     - foo.arProp\["key val"\].baz
 	Name string `xml:"name" json:"name"`
 	// Change operation for the property.
 	//
@@ -65464,10 +65460,10 @@ type QueryAvailablePerfMetricRequestType struct {
 	EndTime *time.Time `xml:"endTime" json:"endTime,omitempty"`
 	// Period of time from which to retrieve metrics, defined by intervalId
 	// (rather than beginTime or endTime). Valid intervalIds include:
-	//   - For real-time counters, the `refreshRate` of
-	//     the *performance
-	//     provider*.
-	//   - For historical counters, the `samplingPeriod` of the *historical interval*.
+	//     - For real-time counters, the `refreshRate` of
+	//       the *performance
+	//       provider*.
+	//     - For historical counters, the `samplingPeriod` of the *historical interval*.
 	//
 	// If this parameter is not specified, the system returns available metrics
 	// for historical statistics&#46;
@@ -67942,8 +67938,8 @@ type QueryVirtualDiskUuidExRequestType struct {
 	// > \[_datastore_\] _path_
 	//
 	// where
-	//   - _datastore_ is the datastore name.
-	//   - _path_ is a slash-delimited path from the root of the datastore.
+	//     - _datastore_ is the datastore name.
+	//     - _path_ is a slash-delimited path from the root of the datastore.
 	//
 	// An example datastore path is "\[storage\] path/to/file.extension".
 	Name string `xml:"name" json:"name"`
@@ -74612,34 +74608,34 @@ type SearchIndexPredicate struct {
 	//
 	// Only properties of
 	// the following types may be used for comparisons in predicates:
-	//   - `boolean`
-	//   - `byte`
-	//   - `short`
-	//   - `int`
-	//   - `long`
-	//   - `float`
-	//   - `double`
-	//   - `String`
-	//   - `Enum`
-	//   - `ManagedObjectReference`
-	//   - `DateTime`
-	//   - `URI`
+	//     - `boolean`
+	//     - `byte`
+	//     - `short`
+	//     - `int`
+	//     - `long`
+	//     - `float`
+	//     - `double`
+	//     - `String`
+	//     - `Enum`
+	//     - `ManagedObjectReference`
+	//     - `DateTime`
+	//     - `URI`
 	//
 	// The property can be:
-	//   - top level property name e.g. `runtime`
-	//   - dot-separated chain of property names to indicate a child property.
-	//     e.g. `runtime.powerState`
-	//   - the special identifier property _@moRef_ which will extract the
-	//     corresponding identifier `ManagedObjectReference` of the object
+	//     - top level property name e.g. `runtime`
+	//     - dot-separated chain of property names to indicate a child property.
+	//       e.g. `runtime.powerState`
+	//     - the special identifier property _@moRef_ which will extract the
+	//       corresponding identifier `ManagedObjectReference` of the object
 	//
 	// If the property is an array of `DataObject` you can additionally:
-	//   - index a specific object by its "key" property
-	//     example with string key `config.network.pnic["key-vim.host.PhysicalNic-vmnic0"]`
-	//     example with int key `config.hardware[10]`
-	//   - get a specific property of specific object
-	//     e.g. `config.network.pnic["key-vim.host.PhysicalNic-vmnic0"].mac`
-	//   - use array aggregation to obtain specific properties from all elements
-	//     e.g. `config.network.pnic[*].mac`
+	//     - index a specific object by its "key" property
+	//       example with string key `config.network.pnic["key-vim.host.PhysicalNic-vmnic0"]`
+	//       example with int key `config.hardware[10]`
+	//     - get a specific property of specific object
+	//       e.g. `config.network.pnic["key-vim.host.PhysicalNic-vmnic0"].mac`
+	//     - use array aggregation to obtain specific properties from all elements
+	//       e.g. `config.network.pnic[*].mac`
 	//
 	// Please note that tupling is not supported in filters.
 	PropertyPath string `xml:"propertyPath" json:"propertyPath"`
@@ -74689,23 +74685,23 @@ type SearchIndexQuerySpec struct {
 	//
 	// There should be no duplicated properties.
 	// Each property in the list can be:
-	//   - top level property name e.g. `runtime`
-	//   - dot-separated chain of property names to indicate a child property.
-	//     e.g. `runtime.powerState`
-	//   - the special identifier property _@moRef_ which will extract the
-	//     corresponding identifier `ManagedObjectReference` of the object
+	//     - top level property name e.g. `runtime`
+	//     - dot-separated chain of property names to indicate a child property.
+	//       e.g. `runtime.powerState`
+	//     - the special identifier property _@moRef_ which will extract the
+	//       corresponding identifier `ManagedObjectReference` of the object
 	//
 	// If the property is an array of `DataObject` you can additionally:
-	//   - index a specific object by its "key" property
-	//     example with string key `config.network.pnic["key-vim.host.PhysicalNic-vmnic0"]`
-	//     example with int key `config.hardware[10]`
-	//   - get a specific property of specific object
-	//     e.g. `config.network.pnic["key-vim.host.PhysicalNic-vmnic0"].mac`
-	//   - use array aggregation to obtain specific properties from all elements
-	//     e.g. `config.network.pnic[*].mac`
-	//   - use tupling to obtain tuples of properties
-	//     example with aggregation `config.network.pnic[*].(key,mac,ip)`
-	//     example with indexing `config.network.pnic["key-vim.host.PhysicalNic-vmnic0"].(key,mac,ip)`
+	//     - index a specific object by its "key" property
+	//       example with string key `config.network.pnic["key-vim.host.PhysicalNic-vmnic0"]`
+	//       example with int key `config.hardware[10]`
+	//     - get a specific property of specific object
+	//       e.g. `config.network.pnic["key-vim.host.PhysicalNic-vmnic0"].mac`
+	//     - use array aggregation to obtain specific properties from all elements
+	//       e.g. `config.network.pnic[*].mac`
+	//     - use tupling to obtain tuples of properties
+	//       example with aggregation `config.network.pnic[*].(key,mac,ip)`
+	//       example with indexing `config.network.pnic["key-vim.host.PhysicalNic-vmnic0"].(key,mac,ip)`
 	Properties []string `xml:"properties,omitempty" json:"properties,omitempty"`
 	// Specifies the resource type (e.g., VirtualMachine, HostSystem or Datacenter) to be
 	// queried.
@@ -75627,8 +75623,8 @@ type SessionManagerHttpServiceRequestSpec struct {
 	// E.g. 'https://127.0.0.1:8080/cgi-bin/vm-support.cgi?n=val'.
 	//
 	// For ESXi CGI service requests:
-	//   - only the path and query parts of the URL are used
-	//     (e.g. "/cgi-bin/vm-support.cgi?n=val").
+	//     - only the path and query parts of the URL are used
+	//       (e.g. "/cgi-bin/vm-support.cgi?n=val").
 	//
 	// This is so because the scheme is not known to the CGI service,
 	// and the port may not be the same if using a proxy.
@@ -76232,8 +76228,8 @@ type SetVirtualDiskUuidExRequestType struct {
 	// > \[_datastore_\] _path_
 	//
 	// where
-	//   - _datastore_ is the datastore name.
-	//   - _path_ is a slash-delimited path from the root of the datastore.
+	//     - _datastore_ is the datastore name.
+	//     - _path_ is a slash-delimited path from the root of the datastore.
 	//
 	// An example datastore path is "\[storage\] path/to/file.extension".
 	Name string `xml:"name" json:"name"`
@@ -77125,9 +77121,9 @@ type StateAlarmExpression struct {
 	// Path of the state property.
 	//
 	// The supported values:
-	//   - for vim.VirtualMachine type:
-	//   - runtime.powerState or summary.quickStats.guestHeartbeatStatus
-	//   - for vim.HostSystem type: runtime.connectionState
+	//     - for vim.VirtualMachine type:
+	//     - runtime.powerState or summary.quickStats.guestHeartbeatStatus
+	//     - for vim.HostSystem type: runtime.connectionState
 	StatePath string `xml:"statePath" json:"statePath"`
 	// Whether or not to test for a yellow condition.
 	//
@@ -83387,12 +83383,12 @@ type VAppCloneSpec struct {
 	//
 	// This is often not a required
 	// parameter. If not specified, the behavior is as follows:
-	//   - If the target pool represents a stand-alone host, that host is used.
-	//   - If the target pool represents a DRS-enabled cluster, a host selected
-	//     by DRS is used.
-	//   - If the target pool represents a cluster without DRS enabled or a
-	//     DRS-enabled cluster in manual mode, an InvalidArgument exception is
-	//     thrown.
+	//     - If the target pool represents a stand-alone host, that host is used.
+	//     - If the target pool represents a DRS-enabled cluster, a host selected
+	//       by DRS is used.
+	//     - If the target pool represents a cluster without DRS enabled or a
+	//       DRS-enabled cluster in manual mode, an InvalidArgument exception is
+	//       thrown.
 	//
 	// Refers instance of `HostSystem`.
 	Host *ManagedObjectReference `xml:"host,omitempty" json:"host,omitempty"`
@@ -83934,41 +83930,41 @@ type VAppPropertyInfo struct {
 	// Describes the valid format of the property.
 	//
 	// A type must be one of:
-	//   - string : A generic string. Max length 65535 (64k).
-	//   - string(x..) : A string with minimum character length x.
-	//   - string(..y) : A string with maximum character length y.
-	//   - string(x..y) : A string with minimum character length x and maximum
-	//     character length y.
-	//   - string\["choice1", "choice2", "choice3"\] : A set of choices. " inside a choice
-	//     must be either \\" or ' e.g "start\\"middle\\"end" or "start'middle'end" and
-	//     a \\ inside a string choice must be encoded as \\\\ e.g. "start\\\\end".
-	//   - int : An integer value. Is semantically equivalent to
-	//     int(-2147483648..2147483647) e.g. signed int32.
-	//   - int(x..y): An integer value with a minimum size x and a maximum size y.
-	//     For example int(0..255) is a number between 0 and 255 both incl. This is
-	//     also a way to specify that the number must be a uint8. There is always a lower
-	//     and lower bound. Max number of digits is 100 including any sign. If exported to OVF the
-	//     value will be truncated to max of uint64 or int64.
-	//   - real : IEEE 8-byte floating-point value.
-	//   - real(x..y) : IEEE 8-byte floating-point value with a minimum size x and a
-	//     maximum size y. For example real(-1.5..1.5) must be a number between -1.5 and 1.5.
-	//     Because of the nature of float some conversions can truncate the value.
-	//     Real must be encoded according to CIM:
-	//     RealValue = \[ "+" | "-" } \*decimalDigit "." 1\*decimalDigit
-	//     \[ ("e" | "E" ) \[ "+" | "-" \] 1\*decimalDigit \] \]
-	//   - boolean : A boolean. The value can be True or False
-	//   - password : A generic string. Max length 65535 (64k).
-	//   - password(x..) : A string with minimum character length x.
-	//   - password(..y) : A string with maximum character length y.
-	//   - password(x..y) : A string with minimum character length x and maximum
-	//     character length y.
-	//   - ip : An IPv4 address in dot-decimal notation or an IPv6 address in
-	//     colon-hexadecimal notation.
-	//   - ip:network : An IP address in dot-notation (IPv4) and colon-hexadecimal (IPv6)
-	//     on a particular network. The behavior of this type depends on the
-	//     ipAllocationPolicy. See below.
-	//   - expression: The default value specifies an expression that is calculated
-	//     by the system.
+	//     - string : A generic string. Max length 65535 (64k).
+	//     - string(x..) : A string with minimum character length x.
+	//     - string(..y) : A string with maximum character length y.
+	//     - string(x..y) : A string with minimum character length x and maximum
+	//       character length y.
+	//     - string\["choice1", "choice2", "choice3"\] : A set of choices. " inside a choice
+	//       must be either \\" or ' e.g "start\\"middle\\"end" or "start'middle'end" and
+	//       a \\ inside a string choice must be encoded as \\\\ e.g. "start\\\\end".
+	//     - int : An integer value. Is semantically equivalent to
+	//       int(-2147483648..2147483647) e.g. signed int32.
+	//     - int(x..y): An integer value with a minimum size x and a maximum size y.
+	//       For example int(0..255) is a number between 0 and 255 both incl. This is
+	//       also a way to specify that the number must be a uint8. There is always a lower
+	//       and lower bound. Max number of digits is 100 including any sign. If exported to OVF the
+	//       value will be truncated to max of uint64 or int64.
+	//     - real : IEEE 8-byte floating-point value.
+	//     - real(x..y) : IEEE 8-byte floating-point value with a minimum size x and a
+	//       maximum size y. For example real(-1.5..1.5) must be a number between -1.5 and 1.5.
+	//       Because of the nature of float some conversions can truncate the value.
+	//       Real must be encoded according to CIM:
+	//       RealValue = \[ "+" | "-" } \*decimalDigit "." 1\*decimalDigit
+	//       \[ ("e" | "E" ) \[ "+" | "-" \] 1\*decimalDigit \] \]
+	//     - boolean : A boolean. The value can be True or False
+	//     - password : A generic string. Max length 65535 (64k).
+	//     - password(x..) : A string with minimum character length x.
+	//     - password(..y) : A string with maximum character length y.
+	//     - password(x..y) : A string with minimum character length x and maximum
+	//       character length y.
+	//     - ip : An IPv4 address in dot-decimal notation or an IPv6 address in
+	//       colon-hexadecimal notation.
+	//     - ip:network : An IP address in dot-notation (IPv4) and colon-hexadecimal (IPv6)
+	//       on a particular network. The behavior of this type depends on the
+	//       ipAllocationPolicy. See below.
+	//     - expression: The default value specifies an expression that is calculated
+	//       by the system.
 	//
 	// For properties of type 'password', the value field and default value field will
 	// always be returned as an empty string when queried. Thus, it is a write-only property.
@@ -83977,29 +83973,29 @@ type VAppPropertyInfo struct {
 	//
 	// An expression follows the general patterns of either ${arg} or ${cmd:arg}. The
 	// list of supported expressions are listed below:
-	//   - ${&lt;name&gt;} : This expression evaluates to the same value as the named
-	//     property in the parent vApp. A parent vApp is the
-	//     first vApp in the ancestry chain (resource pools are
-	//     skipped). If no parent vApp exists or the property is
-	//     not defined on the parent vApp, the expression
-	//     evaluates to the empty value.
-	//   - ${subnet:&lt;network&gt;} : The subnet value of the given network.
-	//   - ${netmask:&lt;network&gt;} : The netmask value of the given network.
-	//   - ${gateway:&lt;network&gt;} : The gateway value of the given network.
-	//   - ${autoIp:&lt;network&gt;} : An auto-assigned network address on the given
-	//     network
-	//   - ${net:&lt;network&gt;} : The name of the network
-	//   - ${domainName:&lt;network&gt;} : The DNS domain name, e.g., vmware.com, of
-	//     the given network.
-	//   - ${searchPath:&lt;network&gt;} : The DNS search path, e.g.,
-	//     eng.vmware.com;vmware.com, of the given
-	//     network.
-	//   - ${hostPrefix:&lt;network&gt;}: The host prefix on a given network, e.g.,
-	//     "voe-"
-	//   - ${dns:network}: A comma-separated string of configured network addresses
-	//   - ${httpProxy:network}: The hostname:port for a proxy on the network
-	//   - ${vimIp:} : The IP address of the VIM API provider server. This would
-	//     typical be an ESX Server or VirtualCenter Server.
+	//     - ${&lt;name&gt;} : This expression evaluates to the same value as the named
+	//       property in the parent vApp. A parent vApp is the
+	//       first vApp in the ancestry chain (resource pools are
+	//       skipped). If no parent vApp exists or the property is
+	//       not defined on the parent vApp, the expression
+	//       evaluates to the empty value.
+	//     - ${subnet:&lt;network&gt;} : The subnet value of the given network.
+	//     - ${netmask:&lt;network&gt;} : The netmask value of the given network.
+	//     - ${gateway:&lt;network&gt;} : The gateway value of the given network.
+	//     - ${autoIp:&lt;network&gt;} : An auto-assigned network address on the given
+	//       network
+	//     - ${net:&lt;network&gt;} : The name of the network
+	//     - ${domainName:&lt;network&gt;} : The DNS domain name, e.g., vmware.com, of
+	//       the given network.
+	//     - ${searchPath:&lt;network&gt;} : The DNS search path, e.g.,
+	//       eng.vmware.com;vmware.com, of the given
+	//       network.
+	//     - ${hostPrefix:&lt;network&gt;}: The host prefix on a given network, e.g.,
+	//       "voe-"
+	//     - ${dns:network}: A comma-separated string of configured network addresses
+	//     - ${httpProxy:network}: The hostname:port for a proxy on the network
+	//     - ${vimIp:} : The IP address of the VIM API provider server. This would
+	//       typical be an ESX Server or VirtualCenter Server.
 	//
 	// A vApp will fail to start if any of the properties cannot be computed. For
 	// example, if a property reference a gateway on a network, for which is has not
@@ -84008,9 +84004,9 @@ type VAppPropertyInfo struct {
 	// the vApp or virtual machine is not-running.
 	//
 	// The system provides three ways of specifying IP addresses:
-	//   - ip,
-	//   - ip:network type,
-	//   - ${ip:network} expression.
+	//     - ip,
+	//     - ip:network type,
+	//     - ${ip:network} expression.
 	//
 	// The _ip_ types are typically used to specify an IP addressed to an
 	// external system. Thus, these are not used by a virtual ethernet adapter
@@ -86794,9 +86790,9 @@ type VirtualAppSummary struct {
 	//
 	// A stopped vApp is marked as suspended
 	// under the following conditions:
-	//   - All child virtual machines are either suspended or powered-off.
-	//   - There is at least one suspended virtual machine for which the
-	//     stop action is not "suspend".
+	//     - All child virtual machines are either suspended or powered-off.
+	//     - There is at least one suspended virtual machine for which the
+	//       stop action is not "suspend".
 	//
 	// If the vAppState property is "stopped", the value is set to true if the vApp is
 	// suspended (according the the above definition).
@@ -87552,12 +87548,12 @@ type VirtualDeviceURIBackingInfo struct {
 
 	// Identifies the local host or a system on the network,
 	// depending on the value of <code>`VirtualDeviceURIBackingInfo.direction`</code>.
-	//   - If you use the virtual machine as a server, the URI identifies
-	//     the host on which the virtual machine runs. In this case,
-	//     the host name part of the URI should be empty, or it should
-	//     specify the address of the local host.
-	//   - If you use the virtual machine as a client, the URI identifies
-	//     the remote system on the network.
+	//     - If you use the virtual machine as a server, the URI identifies
+	//       the host on which the virtual machine runs. In this case,
+	//       the host name part of the URI should be empty, or it should
+	//       specify the address of the local host.
+	//     - If you use the virtual machine as a client, the URI identifies
+	//       the remote system on the network.
 	ServiceURI string `xml:"serviceURI" json:"serviceURI"`
 	// The direction of the connection.
 	//
@@ -87590,8 +87586,8 @@ type VirtualDeviceURIBackingOption struct {
 	// List of possible directions.
 	//
 	// Valid directions are:
-	//   - `server`
-	//   - `client`
+	//     - `server`
+	//     - `client`
 	Directions ChoiceOption `xml:"directions" json:"directions"`
 }
 
@@ -87814,8 +87810,8 @@ type VirtualDiskDeltaDiskFormatsSupported struct {
 	// Delta disk formats supported.
 	//
 	// Valid values are:
-	//   - `redoLogFormat`
-	//   - `nativeFormat`
+	//     - `redoLogFormat`
+	//     - `nativeFormat`
 	DeltaDiskFormat ChoiceOption `xml:"deltaDiskFormat" json:"deltaDiskFormat"`
 }
 
@@ -87835,9 +87831,9 @@ type VirtualDiskFlatVer1BackingInfo struct {
 	// The disk persistence mode.
 	//
 	// Valid modes are:
-	//   - `persistent`
-	//   - `nonpersistent`
-	//   - `undoable`
+	//     - `persistent`
+	//     - `nonpersistent`
+	//     - `undoable`
 	//
 	// See also `VirtualDiskMode_enum`.
 	DiskMode string `xml:"diskMode" json:"diskMode"`
@@ -87910,12 +87906,12 @@ type VirtualDiskFlatVer1BackingOption struct {
 	// The disk mode.
 	//
 	// Valid disk modes are:
-	//   - `persistent`
-	//   - `nonpersistent`
-	//   - `undoable`
-	//   - `independent_persistent`
-	//   - `independent_nonpersistent`
-	//   - `append`
+	//     - `persistent`
+	//     - `nonpersistent`
+	//     - `undoable`
+	//     - `independent_persistent`
+	//     - `independent_nonpersistent`
+	//     - `append`
 	//
 	// See also `VirtualDiskMode_enum`.
 	DiskMode ChoiceOption `xml:"diskMode" json:"diskMode"`
@@ -87949,12 +87945,12 @@ type VirtualDiskFlatVer2BackingInfo struct {
 	// The disk persistence mode.
 	//
 	// Valid modes are:
-	//   - `persistent`
-	//   - `independent_persistent`
-	//   - `independent_nonpersistent`
-	//   - `nonpersistent`
-	//   - `undoable`
-	//   - `append`
+	//     - `persistent`
+	//     - `independent_persistent`
+	//     - `independent_nonpersistent`
+	//     - `nonpersistent`
+	//     - `undoable`
+	//     - `append`
 	//
 	// See also `VirtualDiskMode_enum`.
 	DiskMode string `xml:"diskMode" json:"diskMode"`
@@ -88133,9 +88129,9 @@ type VirtualDiskFlatVer2BackingOption struct {
 	// The disk mode.
 	//
 	// Valid disk modes are:
-	//   - `persistent`
-	//   - `independent_persistent`
-	//   - `independent_nonpersistent`
+	//     - `persistent`
+	//     - `independent_persistent`
+	//     - `independent_nonpersistent`
 	//
 	// See also `VirtualDiskMode_enum`.
 	DiskMode ChoiceOption `xml:"diskMode" json:"diskMode"`
@@ -88183,8 +88179,8 @@ type VirtualDiskFlatVer2BackingOption struct {
 	// Delta disk formats supported.
 	//
 	// Valid values are:
-	//   - `redoLogFormat`
-	//   - `nativeFormat`
+	//     - `redoLogFormat`
+	//     - `nativeFormat`
 	DeltaDiskFormat ChoiceOption `xml:"deltaDiskFormat" json:"deltaDiskFormat"`
 	// Delta disk formats supported for each datastore type.
 	DeltaDiskFormatsSupported []VirtualDiskDeltaDiskFormatsSupported `xml:"deltaDiskFormatsSupported" json:"deltaDiskFormatsSupported"`
@@ -88436,12 +88432,12 @@ type VirtualDiskRawDiskMappingVer1BackingInfo struct {
 	// The disk mode.
 	//
 	// Valid values are:
-	//   - `persistent`
-	//   - `independent_persistent`
-	//   - `independent_nonpersistent`
-	//   - `nonpersistent`
-	//   - `undoable`
-	//   - `append`
+	//     - `persistent`
+	//     - `independent_persistent`
+	//     - `independent_nonpersistent`
+	//     - `nonpersistent`
+	//     - `undoable`
+	//     - `append`
 	//
 	// Disk modes are only supported when the raw disk mapping is using virtual
 	// compatibility mode.
@@ -88562,9 +88558,9 @@ type VirtualDiskRawDiskMappingVer1BackingOption struct {
 	// The disk mode.
 	//
 	// Valid values are:
-	//   - `persistent`
-	//   - `independent_persistent`
-	//   - `independent_nonpersistent`
+	//     - `persistent`
+	//     - `independent_persistent`
+	//     - `independent_nonpersistent`
 	//
 	// See also `VirtualDiskMode_enum`.
 	DiskMode ChoiceOption `xml:"diskMode" json:"diskMode"`
@@ -88661,12 +88657,12 @@ type VirtualDiskSeSparseBackingInfo struct {
 	// The disk persistence mode.
 	//
 	// Valid modes are:
-	//   - `persistent`
-	//   - `independent_persistent`
-	//   - `independent_nonpersistent`
-	//   - `nonpersistent`
-	//   - `undoable`
-	//   - `append`
+	//     - `persistent`
+	//     - `independent_persistent`
+	//     - `independent_nonpersistent`
+	//     - `nonpersistent`
+	//     - `undoable`
+	//     - `append`
 	//
 	// See also `VirtualDiskMode_enum`.
 	DiskMode string `xml:"diskMode" json:"diskMode"`
@@ -88765,9 +88761,9 @@ type VirtualDiskSeSparseBackingOption struct {
 	// The disk mode.
 	//
 	// Valid disk modes are:
-	//   - `persistent`
-	//   - `independent_persistent`
-	//   - `independent_nonpersistent`
+	//     - `persistent`
+	//     - `independent_persistent`
+	//     - `independent_nonpersistent`
 	//
 	// See also `VirtualDiskMode_enum`.
 	DiskMode ChoiceOption `xml:"diskMode" json:"diskMode"`
@@ -88816,12 +88812,12 @@ type VirtualDiskSparseVer1BackingInfo struct {
 	// The disk persistence mode.
 	//
 	// Valid values are:
-	//   - `persistent`
-	//   - `nonpersistent`
-	//   - `undoable`
-	//   - `independent_persistent`
-	//   - `independent_nonpersistent`
-	//   - `append`
+	//     - `persistent`
+	//     - `nonpersistent`
+	//     - `undoable`
+	//     - `independent_persistent`
+	//     - `independent_nonpersistent`
+	//     - `append`
 	//
 	// See also `VirtualDiskMode_enum`.
 	DiskMode string `xml:"diskMode" json:"diskMode"`
@@ -88899,12 +88895,12 @@ type VirtualDiskSparseVer1BackingOption struct {
 	// The disk mode.
 	//
 	// Valid disk modes are:
-	//   - `persistent`
-	//   - `nonpersistent`
-	//   - `undoable`
-	//   - `independent_persistent`
-	//   - `independent_nonpersistent`
-	//   - `append`
+	//     - `persistent`
+	//     - `nonpersistent`
+	//     - `undoable`
+	//     - `independent_persistent`
+	//     - `independent_nonpersistent`
+	//     - `append`
 	//
 	// See also `VirtualDiskMode_enum`.
 	DiskModes ChoiceOption `xml:"diskModes" json:"diskModes"`
@@ -88935,9 +88931,9 @@ type VirtualDiskSparseVer2BackingInfo struct {
 	// The disk persistence mode.
 	//
 	// Valid modes are:
-	//   - `persistent`
-	//   - `independent_persistent`
-	//   - `independent_nonpersistent`
+	//     - `persistent`
+	//     - `independent_persistent`
+	//     - `independent_nonpersistent`
 	//
 	// See also `VirtualDiskMode_enum`.
 	DiskMode string `xml:"diskMode" json:"diskMode"`
@@ -89030,12 +89026,12 @@ type VirtualDiskSparseVer2BackingOption struct {
 	// The disk mode.
 	//
 	// Valid disk modes are:
-	//   - `persistent`
-	//   - `nonpersistent`
-	//   - `undoable`
-	//   - `independent_persistent`
-	//   - `independent_nonpersistent`
-	//   - `append`
+	//     - `persistent`
+	//     - `nonpersistent`
+	//     - `undoable`
+	//     - `independent_persistent`
+	//     - `independent_nonpersistent`
+	//     - `append`
 	//
 	// See also `VirtualDiskMode_enum`.
 	DiskMode ChoiceOption `xml:"diskMode" json:"diskMode"`
@@ -90231,13 +90227,13 @@ type VirtualMachineCloneSpec struct {
 	// newly cloned virtual machine will use.
 	//
 	// The location specifies:
-	//   - A datastore where the virtual machine will be located on physical
-	//     storage.
-	//     This is always provided because it indicates where the newly
-	//     created clone will be copied.
-	//   - a resource pool and optionally a host. The resource pool
-	//     determines what compute resources will be available to the clone
-	//     and the host indicates which machine will host the clone.
+	//     - A datastore where the virtual machine will be located on physical
+	//       storage.
+	//       This is always provided because it indicates where the newly
+	//       created clone will be copied.
+	//     - a resource pool and optionally a host. The resource pool
+	//       determines what compute resources will be available to the clone
+	//       and the host indicates which machine will host the clone.
 	Location VirtualMachineRelocateSpec `xml:"location" json:"location"`
 	// Specifies whether or not the new virtual machine should be marked as a
 	// template.
@@ -90314,10 +90310,10 @@ type VirtualMachineCloneSpec struct {
 	// The list of supported values is defined in `VirtualMachineCloneSpecTpmProvisionPolicy_enum`.
 	//
 	// If unset - depending on the virtual TPM operating mode:
-	//   - For a non read-only virtual TPM a globally defined policy is
-	//     used, which by default is set to 'copy'.
-	//   - For a read-only virtual TPM 'copy' is used, if `VirtualMachineCloneSpec.template`
-	//     is specified as 'true', otherwise 'replace' is used.
+	//     - For a non read-only virtual TPM a globally defined policy is
+	//       used, which by default is set to 'copy'.
+	//     - For a read-only virtual TPM 'copy' is used, if `VirtualMachineCloneSpec.template`
+	//       is specified as 'true', otherwise 'replace' is used.
 	TpmProvisionPolicy string `xml:"tpmProvisionPolicy,omitempty" json:"tpmProvisionPolicy,omitempty" vim:"8.0.0.1"`
 }
 
@@ -91176,30 +91172,30 @@ type VirtualMachineConfigSpec struct {
 	// Set of virtual devices being modified by the configuration operation.
 	//
 	// Reconfigure privileges:
-	//   - VirtualMachine.Config.Resource if setting the "shares" property of
-	//     a new or existing VirtualDisk device
-	//   - VirtualMachine.Config.RawDevice if adding, removing, or modifying a
-	//     raw device (also required when creating a virtual machine)
-	//   - VirtualMachine.Config.HostUSBDevice if adding, removing, or
-	//     modifying a VirtualUSB device backed by a host USB device (also
-	//     required when creating a virtual machine).
-	//   - VirtualMachine.Interact.DeviceConnection if setting the "connectable"
-	//     property of a connectable device
-	//   - VirtualMachine.Interact.SetCDMedia if setting the "backing" property
-	//     of a VirtualCdrom device
-	//   - VirtualMachine.Interact.SetFloppyMedia if setting the "backing" property
-	//     of a VirtualFloppy device
-	//   - VirtualMachine.Config.EditDevice if setting any property of a
-	//     non-CDROM non-Floppy device
-	//   - VirtualMachine.Config.AddExistingDisk if adding a VirtualDisk, and
-	//     the fileOperation is unset (also required when creating a virtual machine)
-	//   - VirtualMachine.Config.AddNewDisk if adding a VirtualDisk and the
-	//     fileOperation is set (also required when creating a virtual machine)
-	//   - VirtualMachine.Config.RemoveDisk if removing a VirtualDisk device
-	//   - VirtualMachine.Config.AddRemoveDevice if adding or removing any
-	//     device other than disk, raw, or USB device.
-	//   - Network.Assign if if setting the "backing" property of a
-	//     VirtualEthernetCard device.
+	//     - VirtualMachine.Config.Resource if setting the "shares" property of
+	//       a new or existing VirtualDisk device
+	//     - VirtualMachine.Config.RawDevice if adding, removing, or modifying a
+	//       raw device (also required when creating a virtual machine)
+	//     - VirtualMachine.Config.HostUSBDevice if adding, removing, or
+	//       modifying a VirtualUSB device backed by a host USB device (also
+	//       required when creating a virtual machine).
+	//     - VirtualMachine.Interact.DeviceConnection if setting the "connectable"
+	//       property of a connectable device
+	//     - VirtualMachine.Interact.SetCDMedia if setting the "backing" property
+	//       of a VirtualCdrom device
+	//     - VirtualMachine.Interact.SetFloppyMedia if setting the "backing" property
+	//       of a VirtualFloppy device
+	//     - VirtualMachine.Config.EditDevice if setting any property of a
+	//       non-CDROM non-Floppy device
+	//     - VirtualMachine.Config.AddExistingDisk if adding a VirtualDisk, and
+	//       the fileOperation is unset (also required when creating a virtual machine)
+	//     - VirtualMachine.Config.AddNewDisk if adding a VirtualDisk and the
+	//       fileOperation is set (also required when creating a virtual machine)
+	//     - VirtualMachine.Config.RemoveDisk if removing a VirtualDisk device
+	//     - VirtualMachine.Config.AddRemoveDevice if adding or removing any
+	//       device other than disk, raw, or USB device.
+	//     - Network.Assign if if setting the "backing" property of a
+	//       VirtualEthernetCard device.
 	DeviceChange []BaseVirtualDeviceConfigSpec `xml:"deviceChange,omitempty,typeattr" json:"deviceChange,omitempty"`
 	// Resource limits for CPU.
 	//
@@ -91354,12 +91350,12 @@ type VirtualMachineConfigSpec struct {
 	// When present, `VirtualMachineExtensionCompatibilityConstraintSet.constraint` is the
 	// full desired constraint set and is persisted by the same operation that
 	// creates or reconfigures the VM:
-	//   - At create time, constraints are persisted atomically with the VM.
-	//   - At reconfigure time, the set fully replaces the existing set,
-	//     including clearing it entirely if
-	//     `VirtualMachineExtensionCompatibilityConstraintSet.constraint` is an empty
-	//     array. Omitting this field (leaving it unset) leaves the existing
-	//     set unchanged.
+	//     - At create time, constraints are persisted atomically with the VM.
+	//     - At reconfigure time, the set fully replaces the existing set,
+	//       including clearing it entirely if
+	//       `VirtualMachineExtensionCompatibilityConstraintSet.constraint` is an empty
+	//       array. Omitting this field (leaving it unset) leaves the existing
+	//       set unchanged.
 	//
 	// The constraints in the set are evaluated independently; an operation is
 	// compatible only if it satisfies every constraint in the set (they are
@@ -91774,19 +91770,19 @@ type VirtualMachineDatastoreInfo struct {
 	// In the case of a cluster compute resource, this property
 	// is aggregated from the values reported by individual hosts
 	// as follows:
-	//   - If at least one host reports
-	//     `vStorageSupported`,
-	//     then it is set to
-	//     `vStorageSupported`.
-	//   - Else if at least one host reports
-	//     `vStorageUnknown`,
-	//     it is set to
-	//     `vStorageUnknown`.
-	//   - Else if at least one host reports
-	//     `vStorageUnsupported`,
-	//     it is set to
-	//     `vStorageUnsupported`.
-	//   - Else it is unset.
+	//     - If at least one host reports
+	//       `vStorageSupported`,
+	//       then it is set to
+	//       `vStorageSupported`.
+	//     - Else if at least one host reports
+	//       `vStorageUnknown`,
+	//       it is set to
+	//       `vStorageUnknown`.
+	//     - Else if at least one host reports
+	//       `vStorageUnsupported`,
+	//       it is set to
+	//       `vStorageUnsupported`.
+	//     - Else it is unset.
 	//
 	// See also `FileSystemMountInfoVStorageSupportStatus_enum`.
 	VStorageSupport string `xml:"vStorageSupport,omitempty" json:"vStorageSupport,omitempty"`
@@ -91835,30 +91831,30 @@ type VirtualMachineDefaultPowerOpInfo struct {
 	// Describes the default power off type for this virtual machine.
 	//
 	// The possible values are specified by the PowerOpType.
-	//   - hard - Perform power off by using the PowerOff method.
-	//   - soft - Perform power off by using the ShutdownGuest method.
-	//   - preset - The preset value is specified in the defaultPowerOffType
-	//     section.
+	//     - hard - Perform power off by using the PowerOff method.
+	//     - soft - Perform power off by using the ShutdownGuest method.
+	//     - preset - The preset value is specified in the defaultPowerOffType
+	//       section.
 	//
 	// This setting is advisory and clients can choose to ignore it.
 	PowerOffType string `xml:"powerOffType,omitempty" json:"powerOffType,omitempty"`
 	// Describes the default suspend type for this virtual machine.
 	//
 	// The possible values are specified by the PowerOpType.
-	//   - hard - Perform suspend by using the Suspend method.
-	//   - soft - Perform suspend by using the StandbyGuest method.
-	//   - preset - The preset value is specified in the defaultSuspendType
-	//     section.
+	//     - hard - Perform suspend by using the Suspend method.
+	//     - soft - Perform suspend by using the StandbyGuest method.
+	//     - preset - The preset value is specified in the defaultSuspendType
+	//       section.
 	//
 	// This setting is advisory and clients can choose to ignore it.
 	SuspendType string `xml:"suspendType,omitempty" json:"suspendType,omitempty"`
 	// Describes the default reset type for this virtual machine.
 	//
 	// The possible values are specified by the PowerOpType.
-	//   - hard - Perform reset by using the Reset method.
-	//   - soft - Perform reset by using the RebootGuest method.
-	//   - preset - The preset value is specified in the defaultResetType
-	//     section.
+	//     - hard - Perform reset by using the Reset method.
+	//     - soft - Perform reset by using the RebootGuest method.
+	//     - preset - The preset value is specified in the defaultResetType
+	//       section.
 	//
 	// This setting is advisory and clients can choose to ignore it.
 	ResetType string `xml:"resetType,omitempty" json:"resetType,omitempty"`
@@ -93011,15 +93007,15 @@ type VirtualMachineInstantCloneSpec struct {
 	// resources the newly created virtual machine will use.
 	//
 	// The location might be empty or specify:
-	//   - The folder where the virtual machine should be located. If not
-	//     specified, the root VM folder of the source VM will be used.
-	//   - A datastore where the InstantCloned virtual machine will be located
-	//     on the physical storage.
-	//   - A resource pool determines where compute resources will be
-	//     available to the clone.
-	//   - A device change specification. The only allowed device changes
-	//     are edits of VirtualEthernetCard and filebacked Serial/Parallel
-	//     ports.
+	//     - The folder where the virtual machine should be located. If not
+	//       specified, the root VM folder of the source VM will be used.
+	//     - A datastore where the InstantCloned virtual machine will be located
+	//       on the physical storage.
+	//     - A resource pool determines where compute resources will be
+	//       available to the clone.
+	//     - A device change specification. The only allowed device changes
+	//       are edits of VirtualEthernetCard and filebacked Serial/Parallel
+	//       ports.
 	//
 	// All other settings are NOT supported.
 	Location VirtualMachineRelocateSpec `xml:"location" json:"location"`
@@ -93659,41 +93655,41 @@ type VirtualMachineRelocateSpec struct {
 	// is assumed.
 	DiskMoveType string `xml:"diskMoveType,omitempty" json:"diskMoveType,omitempty"`
 	// The resource pool to which this virtual machine should be attached.
-	//   - For a relocate or clone operation to a virtual machine, if the
-	//     argument is not supplied, the current resource pool of virtual
-	//     machine is used.
-	//   - For a clone operation from a template to a virtual machine,
-	//     this argument is required.
-	//   - If the virtual machine is relocated to a different vCenter service,
-	//     and a resource pool is not specified, the destination host must be
-	//     specified.
-	//   - If a resource pool is specified, the virtual machine is powered
-	//     on, and the target pool represents a cluster without DRS enabled,
-	//     an InvalidArgument exception is thrown.
-	//   - If the virtual machine is relocated to a different datacenter
-	//     within the vCenter service, the resource pool has to be specified
-	//     and cannot be unset.
+	//     - For a relocate or clone operation to a virtual machine, if the
+	//       argument is not supplied, the current resource pool of virtual
+	//       machine is used.
+	//     - For a clone operation from a template to a virtual machine,
+	//       this argument is required.
+	//     - If the virtual machine is relocated to a different vCenter service,
+	//       and a resource pool is not specified, the destination host must be
+	//       specified.
+	//     - If a resource pool is specified, the virtual machine is powered
+	//       on, and the target pool represents a cluster without DRS enabled,
+	//       an InvalidArgument exception is thrown.
+	//     - If the virtual machine is relocated to a different datacenter
+	//       within the vCenter service, the resource pool has to be specified
+	//       and cannot be unset.
 	//
 	// Refers instance of `ResourcePool`.
 	Pool *ManagedObjectReference `xml:"pool,omitempty" json:"pool,omitempty"`
 	// The target host for the virtual machine.
 	//
 	// If not specified,
-	//   - if resource pool is not specified, current host is used.
-	//   - if resource pool is specified, and the target pool represents
-	//     a stand-alone host, the host is used.
-	//   - if resource pool is specified, the virtual machine is powered on,
-	//     and the target pool represents a DRS-enabled cluster, a host
-	//     selected by DRS is used.
-	//   - if resource pool is specified, the virtual machine is powered on,
-	//     and the target pool represents a cluster without DRS enabled,
-	//     an InvalidArgument exception is thrown.
-	//   - if a resource pool is specified, the target pool represents a
-	//     cluster, and this is a clone or the virtual machine is powered
-	//     off, a random compatible host is chosen.
-	//   - A destination host must be specified if the virtual machine is
-	//     relocated to a different vCenter service, and a resource pool is
-	//     not specified.
+	//     - if resource pool is not specified, current host is used.
+	//     - if resource pool is specified, and the target pool represents
+	//       a stand-alone host, the host is used.
+	//     - if resource pool is specified, the virtual machine is powered on,
+	//       and the target pool represents a DRS-enabled cluster, a host
+	//       selected by DRS is used.
+	//     - if resource pool is specified, the virtual machine is powered on,
+	//       and the target pool represents a cluster without DRS enabled,
+	//       an InvalidArgument exception is thrown.
+	//     - if a resource pool is specified, the target pool represents a
+	//       cluster, and this is a clone or the virtual machine is powered
+	//       off, a random compatible host is chosen.
+	//     - A destination host must be specified if the virtual machine is
+	//       relocated to a different vCenter service, and a resource pool is
+	//       not specified.
 	//
 	// Refers instance of `HostSystem`.
 	Host *ManagedObjectReference `xml:"host,omitempty" json:"host,omitempty"`
@@ -93717,16 +93713,16 @@ type VirtualMachineRelocateSpec struct {
 	// device locations for the relocate operation.
 	//
 	// The supported device changes are:
-	//   - For `VirtualEthernetCard`, it has to be used
-	//     in `VirtualDeviceConfigSpec.device` to specify the
-	//     target network backing.
-	//   - For `VirtualDisk`, it can be used to specify
-	//     vFlash cache configuration, or the storage profile for destination
-	//     disks. The storage profiles are used to either upgrade the virtual
-	//     disk's storage to a persistent memory, or keep the virtual disk
-	//     in persistent memory when moving the virtual machine's overall
-	//     storage.
-	//   - All other specification are ignored.
+	//     - For `VirtualEthernetCard`, it has to be used
+	//       in `VirtualDeviceConfigSpec.device` to specify the
+	//       target network backing.
+	//     - For `VirtualDisk`, it can be used to specify
+	//       vFlash cache configuration, or the storage profile for destination
+	//       disks. The storage profiles are used to either upgrade the virtual
+	//       disk's storage to a persistent memory, or keep the virtual disk
+	//       in persistent memory when moving the virtual machine's overall
+	//       storage.
+	//     - All other specification are ignored.
 	DeviceChange []BaseVirtualDeviceConfigSpec `xml:"deviceChange,omitempty,typeattr" json:"deviceChange,omitempty"`
 	// Storage profile requirement for Virtual Machine's home directory.
 	//
@@ -93822,11 +93818,11 @@ type VirtualMachineRelocateSpecDiskLocator struct {
 	// changes may be ignored if they are not supported.
 	//
 	// Supported BackingInfo types and properties:
-	//   - `VirtualDiskFlatVer2BackingInfo`
-	//   - thinProvisioned
-	//   - eagerlyScrub
-	//   - `VirtualDiskSeSparseBackingInfo`
-	//     (ESX 5.1 or later)
+	//     - `VirtualDiskFlatVer2BackingInfo`
+	//       - thinProvisioned
+	//       - eagerlyScrub
+	//     - `VirtualDiskSeSparseBackingInfo`
+	//       (ESX 5.1 or later)
 	DiskBackingInfo BaseVirtualDeviceBackingInfo `xml:"diskBackingInfo,omitempty,typeattr" json:"diskBackingInfo,omitempty"`
 	// Virtual Disk Profile requirement.
 	//
@@ -95817,9 +95813,9 @@ type VirtualPS2ControllerOption struct {
 	// This is further constrained by the number
 	// of available slots in the PS/2 controller. The minimum, maximum,
 	// and default are integers defined by three properties:
-	//   - `*numKeyBoards.min*`: the minimum.
-	//   - `*numKeyBoards.max*`: the maximum.
-	//   - `*numKeyBoards.defaultValue*`: the default number.
+	//     - `*numKeyBoards.min*`: the minimum.
+	//     - `*numKeyBoards.max*`: the maximum.
+	//     - `*numKeyBoards.defaultValue*`: the default number.
 	NumKeyboards IntOption `xml:"numKeyboards" json:"numKeyboards"`
 	// The minimum, maximum, and default number of mice you can
 	// have at any given time.
@@ -95827,9 +95823,9 @@ type VirtualPS2ControllerOption struct {
 	// The number of mice is also limited by the number
 	// of available slots in the PS/2 controller. The minimum, maximum, and
 	// default are integers defined by three properties:
-	//   - `*numPointingDevices.min*`: the minimum.
-	//   - `*numPointingDevices.max*`: the maximum.
-	//   - `*numPointingDevices.defaultValue*`: the default number.
+	//     - `*numPointingDevices.min*`: the minimum.
+	//     - `*numPointingDevices.max*`: the maximum.
+	//     - `*numPointingDevices.defaultValue*`: the default number.
 	NumPointingDevices IntOption `xml:"numPointingDevices" json:"numPointingDevices"`
 }
 
@@ -95913,14 +95909,14 @@ type VirtualPointingDeviceBackingOption struct {
 
 	// This object defines the supported mouse types, including the default
 	// supported mouse type, with the following properties:
-	//   - `*hostPointingDevices.value*`: This array defines the
-	//     supported mouse types.
-	//   - `*hostPointingDevices.choiceDescription*`: This array
-	//     provides the descriptions for the supported mouse types defined by
-	//     hostPointingDevices.value.
-	//   - `*hostPointingDevices.defaultIndex*`: This integer points
-	//     to an index in the hostPointingDevices.value array. This is the
-	//     mouse type supported by default.
+	//     - `*hostPointingDevices.value*`: This array defines the
+	//       supported mouse types.
+	//     - `*hostPointingDevices.choiceDescription*`: This array
+	//       provides the descriptions for the supported mouse types defined by
+	//       hostPointingDevices.value.
+	//     - `*hostPointingDevices.defaultIndex*`: This integer points
+	//       to an index in the hostPointingDevices.value array. This is the
+	//       mouse type supported by default.
 	HostPointingDevice ChoiceOption `xml:"hostPointingDevice" json:"hostPointingDevice"`
 }
 
@@ -96466,15 +96462,15 @@ type VirtualSerialPortPipeBackingOption struct {
 	//
 	// If optimized data transfer is supported (<code>noRxLoss.supported</code>
 	// is <code>true</code>):
-	//   - You can enable (or disable) the feature explicitly by setting the
-	//     <code>`VirtualSerialPortPipeBackingInfo.noRxLoss`</code>
-	//     property on the pipe backing information object.
-	//   - If you do not set the
-	//     <code>`VirtualSerialPortPipeBackingInfo.noRxLoss`</code>
-	//     property on the
-	//     the pipe backing information object, the server enables
-	//     optimized data transfer if the <code>noRxLoss.defaultValue</code>
-	//     property on the pipe backing options object is <code>true</code>.
+	//     - You can enable (or disable) the feature explicitly by setting the
+	//       <code>`VirtualSerialPortPipeBackingInfo.noRxLoss`</code>
+	//       property on the pipe backing information object.
+	//     - If you do not set the
+	//       <code>`VirtualSerialPortPipeBackingInfo.noRxLoss`</code>
+	//       property on the
+	//       the pipe backing information object, the server enables
+	//       optimized data transfer if the <code>noRxLoss.defaultValue</code>
+	//       property on the pipe backing options object is <code>true</code>.
 	//
 	// If <code>noRxLoss.supported</code> is <code>false</code>, the server
 	// ignores the optimization settings.
@@ -100635,9 +100631,9 @@ type VmwareDistributedVirtualSwitchVlanIdSpec struct {
 	// The VLAN ID for ports.
 	//
 	// Possible values:
-	//   - A value of 0 specifies that you do not want the port associated
-	//     with a VLAN.
-	//   - A value from 1 to 4094 specifies a VLAN ID for the port.
+	//     - A value of 0 specifies that you do not want the port associated
+	//       with a VLAN.
+	//     - A value from 1 to 4094 specifies a VLAN ID for the port.
 	VlanId int32 `xml:"vlanId" json:"vlanId"`
 }
 
@@ -102260,10 +102256,10 @@ type WaitForUpdatesExRequestType struct {
 	This ManagedObjectReference `xml:"_this" json:"-"`
 	// The data version currently known to the client. The value must be
 	// either
-	//   - the special initial data version (an empty string),
-	//   - a data version returned from `PropertyCollector.CheckForUpdates` or `PropertyCollector.WaitForUpdates`
-	//   - a non-truncated data version returned from `PropertyCollector.WaitForUpdatesEx`
-	//   - a truncated data version returned from the last call to `PropertyCollector.WaitForUpdatesEx` with no intervening calls to `PropertyCollector.WaitForUpdates` or `PropertyCollector.CheckForUpdates`.
+	//     - the special initial data version (an empty string),
+	//     - a data version returned from `PropertyCollector.CheckForUpdates` or `PropertyCollector.WaitForUpdates`
+	//     - a non-truncated data version returned from `PropertyCollector.WaitForUpdatesEx`
+	//     - a truncated data version returned from the last call to `PropertyCollector.WaitForUpdatesEx` with no intervening calls to `PropertyCollector.WaitForUpdates` or `PropertyCollector.CheckForUpdates`.
 	Version string `xml:"version,omitempty" json:"version,omitempty"`
 	// Additional options controlling the change calculation. If omitted,
 	// equivalent to an options argument with no fields set.
@@ -102283,10 +102279,10 @@ type WaitForUpdatesRequestType struct {
 	This ManagedObjectReference `xml:"_this" json:"-"`
 	// The data version currently known to the client. The value
 	// must be either
-	//   - the special initial version (an empty string)
-	//   - a data version returned from `PropertyCollector.CheckForUpdates` or `PropertyCollector.WaitForUpdates` by the same `PropertyCollector` on the same session
-	//   - a non-truncated data version returned from `PropertyCollector.WaitForUpdatesEx` by the same `PropertyCollector` on the same
-	//     session.
+	//     - the special initial version (an empty string)
+	//     - a data version returned from `PropertyCollector.CheckForUpdates` or `PropertyCollector.WaitForUpdates` by the same `PropertyCollector` on the same session
+	//     - a non-truncated data version returned from `PropertyCollector.WaitForUpdatesEx` by the same `PropertyCollector` on the same
+	//       session.
 	Version string `xml:"version,omitempty" json:"version,omitempty"`
 }
 

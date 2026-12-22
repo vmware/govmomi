@@ -1000,12 +1000,12 @@ const (
 	// property.
 	ClusterDasConfigInfoVmMonitoringStateVmMonitoringOnly = ClusterDasConfigInfoVmMonitoringState("vmMonitoringOnly")
 	// HA response to both guest and application heartbeat failure is enabled.
-	//   - To retrieve the guest heartbeat status, use the
-	//     `VirtualMachine*.*VirtualMachine.guestHeartbeatStatus`
-	//     property.
-	//   - To retrieve the application heartbeat status, use the
-	//     `GuestInfo*.*GuestInfo.appHeartbeatStatus`
-	//     property.
+	//     - To retrieve the guest heartbeat status, use the
+	//       `VirtualMachine*.*VirtualMachine.guestHeartbeatStatus`
+	//       property.
+	//     - To retrieve the application heartbeat status, use the
+	//       `GuestInfo*.*GuestInfo.appHeartbeatStatus`
+	//       property.
 	ClusterDasConfigInfoVmMonitoringStateVmAndAppMonitoring = ClusterDasConfigInfoVmMonitoringState("vmAndAppMonitoring")
 )
 
@@ -1105,15 +1105,15 @@ const (
 	//
 	// This
 	// state is reported in two unlikely situations.
-	//   - First, it is reported by
-	//     a master if the host responds to ICMP pings sent by the master over the
-	//     management network but the FDM on the host cannot be reached by the master.
-	//     This situation will occur if the FDM is unable to run or exit the
-	//     uninitialized state.
-	//   - Second, it is reported by vCenter Server if it cannot connect to a
-	//     master nor the FDM for the host. This situation would occur if all hosts
-	//     in the cluster failed but vCenter Server is still running. It may also
-	//     occur if all FDMs are unable to run or exit the uninitialized state.
+	//     - First, it is reported by
+	//       a master if the host responds to ICMP pings sent by the master over the
+	//       management network but the FDM on the host cannot be reached by the master.
+	//       This situation will occur if the FDM is unable to run or exit the
+	//       uninitialized state.
+	//     - Second, it is reported by vCenter Server if it cannot connect to a
+	//       master nor the FDM for the host. This situation would occur if all hosts
+	//       in the cluster failed but vCenter Server is still running. It may also
+	//       occur if all FDMs are unable to run or exit the uninitialized state.
 	ClusterDasFdmAvailabilityStateFdmUnreachable = ClusterDasFdmAvailabilityState("fdmUnreachable")
 	// Config/Reconfig/upgrade operation has failed in first attempt and
 	// a retry of these operations is scheduled.
@@ -2567,6 +2567,8 @@ const (
 	// a `VirtualMachine` when the virtual machine is reconfigured to
 	// connect to the portgroup.
 	DistributedVirtualPortgroupPortgroupTypeEarlyBinding = DistributedVirtualPortgroupPortgroupType("earlyBinding")
+	//
+	//
 	// Deprecated as of vSphere API 5.0.
 	//
 	// A free `DistributedVirtualPort` will be selected and
@@ -4556,6 +4558,8 @@ type HostDigestInfoDigestMethodType string
 
 const (
 	HostDigestInfoDigestMethodTypeSHA1 = HostDigestInfoDigestMethodType("SHA1")
+	//
+	//
 	// Deprecated as of vSphere API 6.7.
 	//
 	// MD5.
@@ -4843,6 +4847,8 @@ const (
 	HostFileSystemVolumeFileSystemTypeVFFS = HostFileSystemVolumeFileSystemType("VFFS")
 	// vvol File System (ESX Server only).
 	HostFileSystemVolumeFileSystemTypeVVOL = HostFileSystemVolumeFileSystemType("VVOL")
+	//
+	//
 	// Deprecated as of vSphere 9.0 APIs with no replacement.
 	//
 	// Persistent Memory File System (ESX Server only).
@@ -5783,6 +5789,8 @@ const (
 	// Flag indicating that the tier is the primary memory tier visible from the
 	// host.
 	HostMemoryTierFlagsMemoryTier = HostMemoryTierFlags("memoryTier")
+	//
+	//
 	// Deprecated as of vSphere 9.0 APIs with no replacement.
 	//
 	// Flag indicating that the tier is used as non-volatile storage, e.g.
@@ -5822,6 +5830,8 @@ type HostMemoryTierType string
 const (
 	// Dynamic random-access memory.
 	HostMemoryTierTypeDRAM = HostMemoryTierType("DRAM")
+	//
+	//
 	// Deprecated as of vSphere 9.0 APIs with no replacement.
 	//
 	// Persistent memory.
@@ -6662,15 +6672,15 @@ const (
 	// Answer file is not valid.
 	//
 	// The file is either missing or incomplete.
-	//   - To produce an answer file, pass host-specific data (user input) to the
-	//     `HostProfileManager*.*HostProfileManager.ApplyHostConfig_Task`
-	//     method.
-	//   - To produce a complete answer file, call the
-	//     `HostProfile*.*HostProfile.ExecuteHostProfile`
-	//     method and fill in any missing parameters in the returned
-	//     `ProfileExecuteResult*.*ProfileExecuteResult.requireInput`
-	//     list. After you execute the profile successfully, you can pass the complete required
-	//     input list to the apply method.
+	//     - To produce an answer file, pass host-specific data (user input) to the
+	//       `HostProfileManager*.*HostProfileManager.ApplyHostConfig_Task`
+	//       method.
+	//     - To produce a complete answer file, call the
+	//       `HostProfile*.*HostProfile.ExecuteHostProfile`
+	//       method and fill in any missing parameters in the returned
+	//       `ProfileExecuteResult*.*ProfileExecuteResult.requireInput`
+	//       list. After you execute the profile successfully, you can pass the complete required
+	//       input list to the apply method.
 	HostProfileManagerAnswerFileStatusInvalid = HostProfileManagerAnswerFileStatus("invalid")
 	// Answer file status is not known.
 	HostProfileManagerAnswerFileStatusUnknown = HostProfileManagerAnswerFileStatus("unknown")
@@ -7891,6 +7901,8 @@ func init() {
 type HttpNfcLeaseManifestEntryChecksumType string
 
 const (
+	//
+	//
 	// Deprecated as of VCF 9.2, use `sha256` instead.
 	HttpNfcLeaseManifestEntryChecksumTypeSha1   = HttpNfcLeaseManifestEntryChecksumType("sha1")
 	HttpNfcLeaseManifestEntryChecksumTypeSha256 = HttpNfcLeaseManifestEntryChecksumType("sha256")
@@ -8261,6 +8273,8 @@ const (
 	LatencySensitivitySensitivityLevelMedium = LatencySensitivitySensitivityLevel("medium")
 	// The relative latency-sensitivity high value.
 	LatencySensitivitySensitivityLevelHigh = LatencySensitivitySensitivityLevel("high")
+	//
+	//
 	// Deprecated as of vSphere API Ver 6.0. Value will be ignored and
 	// treated as "normal" latency sensitivity.
 	//
@@ -9268,6 +9282,8 @@ func init() {
 type NumVirtualCpusIncompatibleReason string
 
 const (
+	//
+	//
 	// Deprecated as of vSphere API 6.0.
 	//
 	// The virtual machine needs to support record/replay functionality.
@@ -10319,10 +10335,14 @@ const (
 	RecommendationReasonCodeVmHostSoftAffinity = RecommendationReasonCode("vmHostSoftAffinity")
 	// Balance datastore space usage.
 	RecommendationReasonCodeBalanceDatastoreSpaceUsage = RecommendationReasonCode("balanceDatastoreSpaceUsage")
+	//
+	//
 	// Deprecated as of vSphere8.0 U3, and there is no replacement for it.
 	//
 	// Balance datastore I/O workload.
 	RecommendationReasonCodeBalanceDatastoreIOLoad = RecommendationReasonCode("balanceDatastoreIOLoad")
+	//
+	//
 	// Deprecated as of vSphere8.0 U3, and there is no replacement for it.
 	//
 	// Balance datastore IOPS reservation
@@ -10337,6 +10357,8 @@ const (
 	RecommendationReasonCodeDatastoreSpaceOutage = RecommendationReasonCode("datastoreSpaceOutage")
 	// Satisfy storage initial placement requests.
 	RecommendationReasonCodeStoragePlacement = RecommendationReasonCode("storagePlacement")
+	//
+	//
 	// Deprecated as of vSphere8.0 U3, and there is no replacement for it.
 	//
 	// IO load balancing was disabled internally.
@@ -10744,7 +10766,7 @@ const (
 	ScheduledHardwareUpgradeInfoHardwareUpgradeStatusSuccess = ScheduledHardwareUpgradeInfoHardwareUpgradeStatus("success")
 	// Upgrade failed.
 	//
-	// # For more information about the failure
+	// For more information about the failure
 	//
 	// See also `ScheduledHardwareUpgradeInfo.fault`.
 	ScheduledHardwareUpgradeInfoHardwareUpgradeStatusFailed = ScheduledHardwareUpgradeInfoHardwareUpgradeStatus("failed")
@@ -12026,6 +12048,8 @@ func init() {
 type VMwareDVSVspanSessionType string
 
 const (
+	//
+	//
 	// Deprecated as of vSphere API 5.1.
 	//
 	// In mixedDestMirror session, Distributed Ports can be used as source entities,
@@ -12067,6 +12091,8 @@ func init() {
 type VMwareDvsLacpApiVersion string
 
 const (
+	//
+	//
 	// Deprecated as of vSphere API 7.0u1.
 	//
 	// One Link Aggregation Control Protocol group in the switch
@@ -13071,6 +13097,8 @@ const (
 	// other VMware products. This format is only applicable as a destination
 	// format in a clone operation, and not usable for disk creation.
 	VirtualDiskTypeFlatMonolithic = VirtualDiskType("flatMonolithic")
+	//
+	//
 	// Deprecated as of vSphere API 4.x, use `eagerZeroedThick` instead
 	// for clustering application, and `preallocated` for other applications.
 	//
@@ -13695,6 +13723,8 @@ const (
 	// The virtual machine does not have full memory reservation
 	// required to activate VMDirectPath Gen 2.
 	VirtualMachineDeviceRuntimeInfoVirtualEthernetCardRuntimeStateVmDirectPathGen2InactiveReasonVmVmNptInsufficientMemoryReservation = VirtualMachineDeviceRuntimeInfoVirtualEthernetCardRuntimeStateVmDirectPathGen2InactiveReasonVm("vmNptInsufficientMemoryReservation")
+	//
+	//
 	// Deprecated as of vSphere API 6.0.
 	//
 	// The virtual machine is configured for Fault Tolerance or
@@ -15488,15 +15518,21 @@ func init() {
 type VirtualMachineTicketType string
 
 const (
+	//
+	//
 	// Deprecated as of vSphere API 8.0. Use `webmks` instead.
 	//
 	// Remote mouse-keyboard-screen ticket.
 	VirtualMachineTicketTypeMks = VirtualMachineTicketType("mks")
+	//
+	//
 	// Deprecated as of vSphere 8.0 API. Use `webRemoteDevice`
 	// instead.
 	//
 	// Remote device ticket.
 	VirtualMachineTicketTypeDevice = VirtualMachineTicketType("device")
+	//
+	//
 	// Deprecated as of vSphere 6.6.3 API. Use
 	// `GuestOperationsManager` instead.
 	//
@@ -15650,6 +15686,8 @@ type VirtualMachineToolsVersionStatus string
 const (
 	// VMware Tools has never been installed.
 	VirtualMachineToolsVersionStatusGuestToolsNotInstalled = VirtualMachineToolsVersionStatus("guestToolsNotInstalled")
+	//
+	//
 	// Deprecated as of vSphere API 5.1 value is not reported by
 	// toolsVersionStatus2, instead more detailed status is reported.
 	//
@@ -16388,12 +16426,16 @@ const (
 	// There is already a secondary virtual machine for the primary
 	// virtual machine
 	VmFaultToleranceConfigIssueReasonForIssueMoreThanOneSecondary = VmFaultToleranceConfigIssueReasonForIssue("moreThanOneSecondary")
+	//
+	//
 	// Deprecated as of vSphere API 6.0.
 	//
 	// The virtual machine does not support record/replay.
 	//
 	// Vm::Capability.RecordReplaySupported is false.
 	VmFaultToleranceConfigIssueReasonForIssueRecordReplayNotSupported = VmFaultToleranceConfigIssueReasonForIssue("recordReplayNotSupported")
+	//
+	//
 	// Deprecated as of vSphere API 6.0.
 	//
 	// It is not possible to turn on Fault Tolerance on this powered-on VM.

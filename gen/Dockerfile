@@ -1,9 +1,12 @@
-## The version of Go from which this image is based.
-ARG GO_VERSION=1.25.14
+## The version of Go from which this image is based. It must satisfy the go
+## directive in ../go.mod. It also builds the goimports below, which formats
+## the generated code, so changing it re-wraps and re-indents the doc comments
+## of every generated file.
+ARG GO_VERSION=1.27.3
 
 ## The digest pins the base image, so that the image does not change when the
 ## tag moves. Update it together with GO_VERSION.
-ARG GO_IMAGE_DIGEST=sha256:2c4c60ef415fbfa5e90300722293bef36c5e63fae17570ce18f580af933dbd73
+ARG GO_IMAGE_DIGEST=sha256:af1bfc2614ebb1dbd31af514b78740fd678850e76498762b425ecee4c5c6ea80
 
 ## Docker image used as base of this image. Debian trixie provides Ruby 3.3,
 ## which the nokogiri version in Gemfile.lock requires.
