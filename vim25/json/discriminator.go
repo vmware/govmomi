@@ -105,7 +105,7 @@ func (d *decodeState) discriminatorGetValue() (reflect.Value, error) {
 		discriminatorTypeFieldName:  d.discriminatorTypeFieldName,
 		discriminatorValueFieldName: d.discriminatorValueFieldName,
 	}
-	dd.init(append([]byte{}, d.data[offset:]...))
+	dd.init(d.data[offset:])
 	defer freeScanner(&dd.scan)
 	dd.scan.reset()
 
