@@ -39,7 +39,7 @@ workflows:
     '.github/workflows/issue-greeting.yaml':
         - 'actions/checkout@v6.0.1'
         - 'chuhlomin/render-template@v1.13'
-        - 'peter-evans/create-or-update-comment@v5.0.0'
+        - 'peter-evans/create-or-update-comment@v5.0.1'
     '.github/workflows/verify-docker-login.yaml': []
 dependencies:
     'actions/cache@v6.1.0':
@@ -97,9 +97,9 @@ dependencies:
         commit: 'sha1-a4f02ab5355a589de60d917a659ce617ed19b3de'
         owner_id: 24697112
         repo_id: 209873006
-    'peter-evans/create-or-update-comment@v5.0.0':
-        ref: 'v5.0.0'
-        commit: 'sha1-e8674b075228eee787fea43ef493e45ece1004c9'
+    'peter-evans/create-or-update-comment@v5.0.1':
+        ref: 'v5.0.1'
+        commit: 'sha1-ee1792e7f5fa94c6de14b15cce9615664734c35d'
         owner_id: 18365890
         repo_id: 223708643
     'peter-evans/create-pull-request@v8.1.4':

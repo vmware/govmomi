@@ -29,7 +29,7 @@ jobs:
             author: ${{ github.actor }}
 
       - name: Create Comment
-        uses: peter-evans/create-or-update-comment@v5.0.0
+        uses: peter-evans/create-or-update-comment@v5.0.1
         with:
           issue-number: ${{ github.event.issue.number }}
           body: ${{ steps.template.outputs.result }}
