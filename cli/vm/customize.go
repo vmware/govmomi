@@ -214,12 +214,21 @@ func (cmd *customize) Run(ctx context.Context, f *flag.FlagSet) error {
 	sysprep, isWindows := spec.Identity.(*types.CustomizationSysprep)
 	linprep, _ := spec.Identity.(*types.CustomizationLinuxPrep)
 
+	if cmd.domain != "" {
+		if isWindows {
+			sysprep.Identification.JoinDomain = cmd.domain
+		} else {
+			linprep.Domain = cmd.domain
+		}
+	}
+
 	if isWindows {
-		sysprep.Identification.JoinDomain = cmd.domain
-		sysprep.UserData.FullName = cmd.username
-		sysprep.UserData.OrgName = cmd.org
-	} else {
-		linprep.Domain = cmd.domain
+		if cmd.username != "" {
+			sysprep.UserData.FullName = cmd.username
+		}
+		if cmd.org != "" {
+			sysprep.UserData.OrgName = cmd.org
+		}
 	}
 
 	if len(cmd.dnsserver) != 0 {
@@ -231,7 +240,9 @@ func (cmd *customize) Run(ctx context.Context, f *flag.FlagSet) error {
 		}
 	}
 
-	spec.GlobalIPSettings.DnsSuffixList = cmd.dnssuffix
+	if len(cmd.dnssuffix) != 0 {
+		spec.GlobalIPSettings.DnsSuffixList = cmd.dnssuffix
+	}
 
 	if cmd.prefix.Base != "" {
 		if isWindows {
