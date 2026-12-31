@@ -75,8 +75,23 @@ func (f *PropertyFilter) update(ctx *Context) {
 		return
 	}
 	ctx.WithLock(f, func() {
-		clear(f.refs)
-		_, _ = f.collect(ctx)
+		res, fault := f.collect(ctx)
+		if fault != nil {
+			clear(f.refs)
+			return
+		}
+		// Forget only the objects that no longer match the traversal,
+		// so PropertyCollector.apply reports newly matched objects as "enter"
+		// without re-sending every object the client already has.
+		match := make(map[types.ManagedObjectReference]struct{}, len(res.Objects))
+		for _, o := range res.Objects {
+			match[o.Obj] = struct{}{}
+		}
+		for ref := range f.refs {
+			if _, ok := match[ref]; !ok {
+				delete(f.refs, ref)
+			}
+		}
 	})
 }
 
