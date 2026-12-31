@@ -728,6 +728,10 @@ class ComplexType < Simple
       end
 
       elements.each do |e|
+        if $target == "vim25" && name == "VAppOvfSectionInfo" && e.name == "key"
+          e.need_omitempty = false
+          e.json_omitempty = true
+        end
         e.dump_field(io, json_tag=self.array_of ? "_value" : "", vijson_props=@vijson_props)
       end
     end
