@@ -1128,6 +1128,18 @@ load test_helper
   assert_success
 }
 
+@test "vm.console retains the SDK port in the VMRC URL" {
+  vcsim_env
+
+  vm=$(new_empty_vm)
+  sdk_port=${GOVC_URL##*:}
+  sdk_port=${sdk_port%%/*}
+
+  run govc vm.console "$vm"
+  assert_success
+  assert_matches "^vmrc://clone:[^@]+@127\\.0\\.0\\.1:${sdk_port}/\\?moid="
+}
+
 @test "vm.console" {
   esx_env
 
