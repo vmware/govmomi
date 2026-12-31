@@ -2040,3 +2040,68 @@ func TestCancelRetrievePropertiesEx(t *testing.T) {
 		}
 	})
 }
+
+func TestPropertyCollectorTraversalSpecType(t *testing.T) {
+	Test(func(ctx context.Context, c *vim25.Client) {
+		finder := find.NewFinder(c)
+		cluster, err := finder.ClusterComputeResource(ctx, "DC0_C0")
+		if err != nil {
+			t.Fatal(err)
+		}
+		hosts, err := cluster.Hosts(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		vm, err := finder.VirtualMachine(ctx, "DC0_C0_RP0_VM0")
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		read := func(root types.ManagedObjectReference, kind, path string) []types.ObjectContent {
+			t.Helper()
+			res, err := methods.RetrievePropertiesEx(ctx, c, &types.RetrievePropertiesEx{
+				This: c.ServiceContent.PropertyCollector,
+				SpecSet: []types.PropertyFilterSpec{{
+					PropSet: []types.PropertySpec{{Type: "ManagedEntity", PathSet: []string{"name"}}},
+					ObjectSet: []types.ObjectSpec{{
+						Obj:  root,
+						Skip: types.NewBool(true),
+						SelectSet: []types.BaseSelectionSpec{
+							&types.TraversalSpec{Type: kind, Path: path, Skip: types.NewBool(false)},
+						},
+					}},
+				}},
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if res.Returnval == nil {
+				return nil
+			}
+			return res.Returnval.Objects
+		}
+
+		tests := []struct {
+			name string
+			root types.ManagedObjectReference
+			kind string
+			path string
+			want int
+		}{
+			{"concrete type", cluster.Reference(), "ClusterComputeResource", "host", len(hosts)},
+			{"base type", cluster.Reference(), "ComputeResource", "host", len(hosts)},
+			{"transitive base type", cluster.Reference(), "ManagedEntity", "parent", 1},
+			{"vm concrete type", vm.Reference(), "VirtualMachine", "resourcePool", 1},
+			{"vm base type", vm.Reference(), "ManagedEntity", "parent", 1},
+			{"same property name on another type", vm.Reference(), "ComputeResource", "resourcePool", 0},
+			{"unrelated type", vm.Reference(), "HostSystem", "resourcePool", 0},
+			{"unknown type", vm.Reference(), "NoSuchType", "resourcePool", 0},
+		}
+
+		for _, test := range tests {
+			if got := read(test.root, test.kind, test.path); len(got) != test.want {
+				t.Errorf("%s: %s %s.%s returned %d objects, want %d", test.name, test.root, test.kind, test.path, len(got), test.want)
+			}
+		}
+	})
+}
