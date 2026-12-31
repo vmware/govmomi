@@ -456,6 +456,11 @@ type CnsBlockBackingDetails struct {
 	BackingDiskObjectId            string `xml:"backingDiskObjectId,omitempty" json:"backingDiskObjectId"`
 	AggregatedSnapshotCapacityInMb int64  `xml:"aggregatedSnapshotCapacityInMb,omitempty" json:"aggregatedSnapshotCapacityInMb"`
 	BackingDiskPath                string `xml:"backingDiskPath,omitempty" json:"backingDiskPath"`
+	// SharedCapacityInMb is the rolled up shared capacity of a linked clone
+	// volume. It is -1 if unknown, or if the volume is not a linked clone with a
+	// vanilla parent. It is nil if the server does not report it, which is not
+	// the same as a shared capacity of 0.
+	SharedCapacityInMb *int64 `xml:"sharedCapacityInMb,omitempty" json:"sharedCapacityInMb,omitempty"`
 }
 
 func init() {
