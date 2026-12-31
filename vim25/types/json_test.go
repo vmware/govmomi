@@ -6,6 +6,7 @@ package types
 
 import (
 	"bytes"
+	"fmt"
 	"os"
 	"reflect"
 	"strings"
@@ -1055,4 +1056,33 @@ func mustParseTime(layout, value string) time.Time {
 func addrOfMustParseTime(layout, value string) *time.Time {
 	t := mustParseTime(layout, value)
 	return &t
+}
+
+// BenchmarkDecodeOptionValues decodes a list of polymorphic values: the memory
+// allocated must grow with the size of the document, not with its square.
+func BenchmarkDecodeOptionValues(b *testing.B) {
+	for _, n := range []int{500, 1000, 2000} {
+		b.Run(fmt.Sprint(n), func(b *testing.B) {
+			var in HostConfigInfo
+			for i := 0; i < n; i++ {
+				in.Option = append(in.Option, &OptionValue{
+					Key:   fmt.Sprintf("Group.Setting%04d", i),
+					Value: strings.Repeat("v", 40),
+				})
+			}
+			var buf bytes.Buffer
+			if err := NewJSONEncoder(&buf).Encode(in); err != nil {
+				b.Fatal(err)
+			}
+			b.SetBytes(int64(buf.Len()))
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				var out HostConfigInfo
+				if err := NewJSONDecoder(bytes.NewReader(buf.Bytes())).Decode(&out); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+	}
 }
