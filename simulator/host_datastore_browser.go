@@ -7,6 +7,7 @@ package simulator
 import (
 	"os"
 	"path"
+	"slices"
 	"strings"
 
 	"github.com/vmware/govmomi/internal"
@@ -174,11 +175,12 @@ func (s *searchDatastore) search(ctx *Context, ds *Datastore, folder string, dir
 		name := file.Name()
 		info, _ := file.Info()
 		if s.queryMatch(info) {
-			for _, m := range s.SearchSpec.MatchPattern {
-				if ok, _ := path.Match(m, name); ok {
-					s.addFile(friendlyName(ctx, root, ds, name), info, &res)
-					break
-				}
+			patterns := s.SearchSpec.MatchPattern
+			if len(patterns) == 0 || slices.ContainsFunc(patterns, func(pattern string) bool {
+				matched, _ := path.Match(pattern, name)
+				return matched
+			}) {
+				s.addFile(friendlyName(ctx, root, ds, name), info, &res)
 			}
 		}
 
