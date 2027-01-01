@@ -694,6 +694,7 @@ func CreateClusterComputeResource(ctx *Context, f *Folder, name string, spec typ
 
 	config.VmSwapPlacement = string(types.VirtualMachineConfigInfoSwapPlacementTypeVmDirectory)
 	config.DrsConfig.Enabled = types.NewBool(true)
+	config.DasConfig.Enabled = types.NewBool(false)
 
 	pool := NewResourcePool(ctx)
 	ctx.Map.PutEntity(cluster, ctx.Map.NewEntity(pool))
