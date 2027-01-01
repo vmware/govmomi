@@ -406,3 +406,21 @@ func TestPlaceVmCreateDatastores(t *testing.T) {
 		require.NoError(t, err)
 	}, model)
 }
+
+func TestClusterDefaultDasConfig(t *testing.T) {
+	Test(func(ctx context.Context, c *vim25.Client) {
+		f := object.NewRootFolder(c)
+		dc, err := f.CreateDatacenter(ctx, "das-dc")
+		require.NoError(t, err)
+		folders, err := dc.Folders(ctx)
+		require.NoError(t, err)
+
+		cluster, err := folders.HostFolder.CreateCluster(ctx, "das-cluster", types.ClusterConfigSpecEx{})
+		require.NoError(t, err)
+
+		cfg, err := cluster.Configuration(ctx)
+		require.NoError(t, err)
+		require.NotNil(t, cfg.DasConfig.Enabled)
+		require.False(t, *cfg.DasConfig.Enabled)
+	})
+}
